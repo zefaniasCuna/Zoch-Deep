@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>ZOCH DEEP — Jogos & Criatividade</title>
+<style>
+:root{--bg:#090b16;--panel:#12172a;--panel2:#1a2140;--blue:#35a7ff;--purple:#9565ff;--text:#f4f6ff;--muted:#aab2ce;--line:#293253}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#20204a 0,transparent 35%),var(--bg);color:var(--text);font:15px Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090b16ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:23px;letter-spacing:1px}.brand span{color:var(--blue)}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,a.btn{border:0;border-radius:10px;padding:10px 14px;background:linear-gradient(110deg,var(--blue),var(--purple));color:white;font-weight:bold;text-decoration:none;cursor:pointer}
+button.secondary,a.secondary{background:var(--panel2);border:1px solid var(--line)}button.danger{background:#8f304b}button:disabled{opacity:.5}
+.hero{padding:54px 20px 35px;text-align:center}.eyebrow{color:#7fc8ff;font-weight:bold;letter-spacing:2px}.hero h1{font-size:clamp(34px,7vw,62px);margin:12px 0}.hero p{max-width:650px;margin:0 auto 22px;color:var(--muted);line-height:1.6}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:25px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:linear-gradient(145deg,var(--panel),#101426);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cover{height:145px;background:linear-gradient(135deg,#1d4670,#482d77);display:flex;align-items:center;justify-content:center;color:#dceaff;font-size:42px;font-weight:900;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}.content{padding:15px}.content h3{margin:0 0 8px}.content p{color:var(--muted);line-height:1.45;min-height:42px}.tag{display:inline-block;font-size:12px;color:#a9d9ff;background:#17314c;padding:5px 8px;border-radius:20px;margin:0 5px 8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions a{font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:45px;color:var(--muted);text-align:center;padding:25px}
+.hidden{display:none!important}.notice{padding:12px;border:1px solid #735d29;background:#332b17;color:#ffe4a0;border-radius:10px;line-height:1.5}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.dialog{width:min(650px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#090e1e;color:white;font:inherit}
+textarea{min-height:90px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adminitem{padding:12px;border:1px solid var(--line);border-radius:10px;margin:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.small{font-size:12px;color:var(--muted)}.search{max-width:300px}
+@media(max-width:560px){.formgrid{grid-template-columns:1fr}.hero{padding-top:38px}.wrap{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand">ZOCH <span>DEEP</span></div>
+  <nav><a class="btn secondary" href="#jogos">Jogos</a><a class="btn secondary" href="#sobre">Sobre</a><button onclick="openLogin()">Administração</button></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">JOGOS • CRIATIVIDADE • OPORTUNIDADES</div>
+    <h1>Entra no mundo <span style="color:var(--blue)">ZOCH DEEP</span></h1>
+    <p>Descobre jogos, projetos criativos e novidades. Explora os jogos publicados nesta plataforma e visita os links disponibilizados pelos seus criadores.</p>
+    <a class="btn" href="#jogos">Explorar jogos</a>
+  </section>
+  <section id="jogos">
+    <div class="section-title"><h2>Jogos publicados</h2><input class="search" id="search" placeholder="Pesquisar jogos..." oninput="renderGames()"></div>
+    <div class="grid" id="games"></div>
+    <p id="empty" class="small hidden">Ainda não há jogos publicados. O administrador pode adicionar o primeiro jogo.</p>
+  </section>
+  <section id="sobre" style="margin-top:45px">
+    <div class="section-title"><h2>Sobre o ZOCH DEEP</h2></div>
+    <div class="card content"><p>O ZOCH DEEP é um espaço para divulgar jogos, incluindo projetos feitos com Inteligência Artificial, música, trabalhos criativos e oportunidades para gamers.</p><p class="small">Os links de jogos e downloads são fornecidos pelos respetivos publicadores. Confirma sempre se um link é seguro antes de o abrir.</p></div>
+  </section>
+</main>
+<footer>© <span id="year"></span> ZOCH DEEP — Jogos, criatividade e oportunidades num só lugar.</footer>
+
+<div class="modal hidden" id="loginModal"><div class="dialog">
+  <div class="section-title"><h2>Entrada do administrador</h2><button class="secondary" onclick="closeModal('loginModal')">Fechar</button></div>
+  <p class="small">Introduz a palavra-passe administrativa.</p>
+  <label>Palavra-passe</label><input id="password" type="password" placeholder="Palavra-passe">
+  <p id="loginError" style="color:#ff8b9d" class="small"></p>
+  <div class="actions"><button onclick="login()">Entrar</button></div>
+</div></div>
+
+<div class="modal hidden" id="adminModal"><div class="dialog">
+  <div class="section-title"><h2>Painel de administração</h2><button class="secondary" onclick="closeAdmin()">Sair</button></div>
+  <div class="notice">Modo de demonstração: os dados ficam guardados apenas neste navegador e neste dispositivo. Esta palavra-passe não protege um site público contra ataques. Para publicar alterações para todos os visitantes, será necessário ligar o site a uma base de dados e autenticação reais.</div>
+  <div class="section-title"><h3 id="formTitle">Adicionar jogo</h3></div>
+  <input type="hidden" id="editId">
+  <label>Nome do jogo *</label><input id="gameName" placeholder="Ex.: Ghost">
+  <div class="formgrid">
+    <div><label>Categoria</label><select id="category"><option>Android</option><option>PC</option><option>Online</option><option>Gratuito</option><option>Indie</option><option>Criado com IA</option><option>Outro</option></select></div>
+    <div><label>Plataforma</label><select id="platform"><option>Android</option><option>Windows / PC</option><option>Navegador</option><option>Várias plataformas</option></select></div>
+  </div>
+  <label>Descrição</label><textarea id="description" placeholder="Explica brevemente o jogo..."></textarea>
+  <label>Link para jogar ou descarregar (URL)</label><input id="gameUrl" type="url" placeholder="https://...">
+  <label>Link da imagem/capa (opcional)</label><input id="imageUrl" type="url" placeholder="https://...">
+  <div class="actions"><button onclick="saveGame()">Guardar jogo</button><button class="secondary" onclick="resetForm()">Limpar formulário</button></div>
+  <hr style="border-color:var(--line);margin:22px 0">
+  <h3>Jogos existentes</h3><div id="adminList"></div>
+  <p class="small">Dica: guarda uma cópia deste ficheiro antes de fazer alterações ao código.</p>
+</div></div>
+
+<script>
+/* DEMONSTRAÇÃO LOCAL. Altera esta palavra-passe antes de usar.
+   Isto NÃO é autenticação segura para um site publicado na Internet. */
+const ADMIN_PASSWORD = "ZochDeep2026!";
+const STORAGE_KEY = "zoch_deep_games_v1";
+let games = [];
+try { games = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { games=[]; }
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function safeUrl(value){
+  try { const u = new URL(value); return ["http:","https:"].includes(u.protocol) ? u.href : ""; }
+  catch(e){ return ""; }
+}
+function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderGames(){
+  const q=(document.getElementById("search").value||"").toLowerCase();
+  const list=games.filter(g=>(g.name+" "+g.category+" "+g.description).toLowerCase().includes(q));
+  const root=document.getElementById("games");
+  document.getElementById("empty").classList.toggle("hidden",list.length!==0);
+  root.innerHTML=list.map(g=>{
+    const img=safeUrl(g.image);
+    const link=safeUrl(g.url);
+    return `<article class="card"><div class="cover">${img?`<img src="${escapeHtml(img)}" alt="Capa de ${escapeHtml(g.name)}" onerror="this.remove()">`:"ZD"}</div>
+    <div class="content"><span class="tag">${escapeHtml(g.category)}</span><span class="tag">${escapeHtml(g.platform)}</span>
+    <h3>${escapeHtml(g.name)}</h3><p>${escapeHtml(g.description||"Sem descrição.")}</p>
+    ${link?`<div class="actions"><a class="btn" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Jogar / Descarregar</a></div>`:"<span class='small'>Link ainda não disponível</span>"}</div></article>`;
+  }).join("");
+}
+function openLogin(){document.getElementById("loginModal").classList.remove("hidden");document.getElementById("password").focus();}
+function closeModal(id){document.getElementById(id).classList.add("hidden");}
+function login(){
+  if(document.getElementById("password").value===ADMIN_PASSWORD){
+    closeModal("loginModal");document.getElementById("password").value="";
+    document.getElementById("adminModal").classList.remove("hidden");renderAdmin();
+  }else document.getElementById("loginError").textContent="Palavra-passe incorreta.";
+}
+function closeAdmin(){closeModal("adminModal");resetForm();}
+function saveGame(){
+  const name=document.getElementById("gameName").value.trim();
+  if(!name){alert("Escreve o nome do jogo.");return;}
+  const url=document.getElementById("gameUrl").value.trim();
+  const image=document.getElementById("imageUrl").value.trim();
+  if(url && !safeUrl(url)){alert("O link do jogo deve começar por https:// ou http://");return;}
+  if(image && !safeUrl(image)){alert("O link da imagem deve começar por https:// ou http://");return;}
+  const id=document.getElementById("editId").value;
+  const item={id:id||String(Date.now()),name,category:document.getElementById("category").value,
+    platform:document.getElementById("platform").value,description:document.getElementById("description").value.trim(),url,image};
+  if(id) games=games.map(g=>g.id===id?item:g); else games.unshift(item);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+  resetForm();renderGames();renderAdmin();alert("Jogo guardado neste navegador.");
+}
+function editGame(id){
+  const g=games.find(x=>x.id===id);if(!g)return;
+  document.getElementById("editId").value=g.id;document.getElementById("gameName").value=g.name;
+  document.getElementById("category").value=g.category;document.getElementById("platform").value=g.platform;
+  document.getElementById("description").value=g.description;document.getElementById("gameUrl").value=g.url;
+  document.getElementById("imageUrl").value=g.image;document.getElementById("formTitle").textContent="Editar jogo";
+  document.getElementById("gameName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function deleteGame(id){
+  if(!confirm("Queres mesmo eliminar este jogo?"))return;
+  games=games.filter(g=>g.id!==id);localStorage.setItem(STORAGE_KEY,JSON.stringify(games));renderGames();renderAdmin();
+}
+function renderAdmin(){
+  document.getElementById("adminList").innerHTML=games.length?games.map(g=>`<div class="adminitem"><div><b>${escapeHtml(g.name)}</b><div class="small">${escapeHtml(g.category)} · ${escapeHtml(g.platform)}</div></div><div class="actions"><button class="secondary" onclick="editGame('${g.id}')">Editar</button><button class="danger" onclick="deleteGame('${g.id}')">Eliminar</button></div></div>`).join(""):"<p class='small'>Ainda não adicionaste jogos.</p>";
+}
+function resetForm(){
+  ["editId","gameName","description","gameUrl","imageUrl"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("category").value="Android";document.getElementById("platform").value="Android";
+  document.getElementById("formTitle").textContent="Adicionar jogo";
+}
+renderGames();
+</script>
+</body>
+</html>
