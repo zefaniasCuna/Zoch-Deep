@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -159,9 +158,11 @@ nav button{flex:1;min-width:110px}
 </main>
 
 <script>
-// CONFIGURAÇÃO SUPABASE
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
+
+// Mantém aqui a tua chave pública sb_publishable_ atual.
 const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let gameImageUrl="";
@@ -231,10 +232,10 @@ if(file.size>5*1024*1024)throw new Error("A imagem deve ter menos de 5 MB.");
 
 const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 
-const {error}=await db.storage.from("game-images").upload(path,file);
+const {error}=await db.storage.from("games-images").upload(path,file);
 if(error)throw error;
 
-const {data}=db.storage.from("game-images").getPublicUrl(path);
+const {data}=db.storage.from("games-images").getPublicUrl(path);
 return data.publicUrl;
 }
 
