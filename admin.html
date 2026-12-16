@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração | ZOCH DEEP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
+header{background:#151d35;padding:22px;text-align:center;border-bottom:2px solid #7655ff}
+h1{color:#a995ff}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:#151d35;padding:20px;border-radius:12px;margin-bottom:20px}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;background:#080e20;color:white;border:1px solid #59658a;border-radius:7px}
+button{background:#7655ff;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer}
+a{color:#b6a4ff}
+.item{padding:12px;border-bottom:1px solid #39415b}
+small{color:#aeb6ce}
+</style>
+</head>
+<body>
+<header>
+<h1>ZOCH DEEP</h1>
+<p>Painel de Administração</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Adicionar jogo</h2>
+<form id="gameForm">
+<label>Nome do jogo</label>
+<input id="nome" required placeholder="Nome do jogo">
+
+<label>Descrição</label>
+<textarea id="descricao" required placeholder="Descrição do jogo"></textarea>
+
+<label>Categoria</label>
+<select id="categoria">
+<option>Android</option>
+<option>PC</option>
+<option>Online</option>
+<option>Jogo criado com IA</option>
+</select>
+
+<label>Link para jogar ou descarregar</label>
+<input id="link" type="url" required placeholder="https://...">
+
+<label>Imagem da capa (URL)</label>
+<input id="imagem" type="url" placeholder="https://...">
+
+<button type="submit">Adicionar jogo</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Biblioteca de jogos</h2>
+<div id="lista">Ainda não há jogos guardados neste navegador.</div>
+</div>
+
+<div class="card">
+<h2>Outras áreas</h2>
+<p>🎵 Música e trabalhos</p>
+<p>🎮 Oportunidades para gamers</p>
+<p>🌐 Personalização do site</p>
+<small>Estas áreas serão ligadas nas próximas etapas.</small>
+</div>
+
+<p><a href="index.html">← Voltar ao site público</a></p>
+</main>
+
+<script>
+const form=document.getElementById("gameForm");
+const lista=document.getElementById("lista");
+
+let jogos=JSON.parse(localStorage.getItem("zoch_jogos")||"[]");
+
+function mostrar(){
+lista.innerHTML="";
+if(!jogos.length){
+lista.textContent="Ainda não há jogos guardados neste navegador.";
+return;
+}
+jogos.forEach((j,i)=>{
+const item=document.createElement("div");
+item.className="item";
+const titulo=document.createElement("h3");
+titulo.textContent=j.nome;
+const descricao=document.createElement("p");
+descricao.textContent=j.descricao;
+const categoria=document.createElement("small");
+categoria.textContent=j.categoria+" — ";
+const link=document.createElement("a");
+link.href=j.link;
+link.textContent="Abrir jogo";
+link.target="_blank";
+link.rel="noopener";
+const apagar=document.createElement("button");
+apagar.textContent="Eliminar";
+apagar.onclick=()=>{jogos.splice(i,1);guardar();};
+item.append(titulo,descricao,categoria,link,document.createElement("br"),apagar);
+lista.append(item);
+});
+}
+
+function guardar(){
+localStorage.setItem("zoch_jogos",JSON.stringify(jogos));
+mostrar();
+}
+
+form.addEventListener("submit",e=>{
+e.preventDefault();
+jogos.push({
+nome:document.getElementById("nome").value,
+descricao:document.getElementById("descricao").value,
+categoria:document.getElementById("categoria").value,
+link:document.getElementById("link").value,
+imagem:document.getElementById("imagem").value
+});
+guardar();
+form.reset();
+});
+
+mostrar();
+</script>
+</body>
+</html>
