@@ -7,15 +7,21 @@
 <title>Administração | ZOCH DEEP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;background:#10121c;color:white;font-family:Arial,sans-serif;padding:20px}
-main{max-width:650px;margin:auto}
+body{margin:0;padding:15px;background:#10121c;color:white;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto}
 h1{color:#00e5ff;text-align:center}
 .card{background:#1c2030;padding:18px;border-radius:12px;margin:15px 0}
 input,textarea,select{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;background:#292e40;color:white;border:1px solid #555;border-radius:7px}
+textarea{min-height:90px}
 button{padding:12px;background:#00bcd4;color:#06121a;border:0;border-radius:7px;font-weight:bold;margin:5px;cursor:pointer}
 .danger{background:#e74c3c;color:white}
+.secondary{background:#555;color:white}
 .game{border-bottom:1px solid #555;padding:12px 0}
-small{color:#bbb}
+.preview{max-width:150px;max-height:120px;border-radius:8px;margin:8px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.tabs button{flex:1}
+.message{color:#00e5ff}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -38,198 +44,548 @@ small{color:#bbb}
 </div>
 
 <div class="card">
-<h3 id="formTitle">Publicar novo jogo</h3>
-<input id="title" placeholder="Nome do jogo">
-<textarea id="description" placeholder="Descrição do jogo"></textarea>
-<input id="category" placeholder="Categoria">
-<input id="image_url" placeholder="Link da imagem (opcional)">
-<input id="game_url" placeholder="Link para jogar">
-<input id="download_url" placeholder="Link para baixar (opcional)">
-<button id="saveBtn">Publicar jogo</button>
-<button id="cancelBtn" hidden>Cancelar edição</button>
-<p id="message"></p>
+<h3>Gestão do site</h3>
+<div class="tabs">
+<button data-section="siteSection">Página inicial</button>
+<button data-section="gamesSection">Jogos</button>
+<button data-section="itemsSection">Outros conteúdos</button>
+</div>
 </div>
 
-<div class="card">
-<h3>Jogos publicados</h3>
+<section id="siteSection" class="card" hidden>
+<h3>Editar página inicial</h3>
+<label>Título do site</label>
+<input id="site_title">
+<label>Descrição do site</label>
+<textarea id="site_description"></textarea>
+<label>Texto de boas-vindas</label>
+<textarea id="welcome_text"></textarea>
+<label>Texto Sobre Nós</label>
+<textarea id="about_text"></textarea>
+<label>Email de contacto</label>
+<input id="contact_email" type="email">
+<label>WhatsApp</label>
+<input id="whatsapp">
+<label>Facebook</label>
+<input id="facebook">
+<label>TikTok</label>
+<input id="tiktok">
+<label>Texto do rodapé</label>
+<input id="footer_text">
+<label>Imagem do banner</label>
+<input id="banner_file" type="file" accept="image/*">
+<img id="banner_preview" class="preview" hidden>
+<button id="saveSiteBtn">Guardar alterações</button>
+<p id="siteMessage" class="message"></p>
+</section>
+
+<section id="gamesSection" class="card" hidden>
+<h3 id="gameFormTitle">Publicar novo jogo</h3>
+<input id="game_title" placeholder="Nome do jogo">
+<textarea id="game_description" placeholder="Descrição"></textarea>
+<input id="game_category" placeholder="Categoria">
+<label>Fotografia do jogo</label>
+<input id="game_file" type="file" accept="image/*">
+<img id="game_preview" class="preview" hidden>
+<input id="game_url" placeholder="Link para jogar">
+<input id="download_url" placeholder="Link para baixar">
+<select id="game_status">
+<option value="published">Publicado</option>
+<option value="draft">Rascunho</option>
+</select>
+<button id="saveGameBtn">Publicar jogo</button>
+<button id="cancelGameBtn" class="secondary" hidden>Cancelar edição</button>
+<p id="gameMessage" class="message"></p>
+<hr>
+<h3>Jogos existentes</h3>
 <div id="gamesList">A carregar...</div>
-</div>
+</section>
+
+<section id="itemsSection" class="card" hidden>
+<h3 id="itemFormTitle">Adicionar conteúdo</h3>
+<select id="item_type">
+<option value="opportunity">Oportunidade</option>
+<option value="music">Música</option>
+<option value="advertisement">Publicidade</option>
+</select>
+<input id="item_title" placeholder="Título">
+<textarea id="item_description" placeholder="Descrição"></textarea>
+<textarea id="item_content" placeholder="Informações adicionais"></textarea>
+<label>Fotografia</label>
+<input id="item_file" type="file" accept="image/*">
+<img id="item_preview" class="preview" hidden>
+<input id="item_link" placeholder="Link (opcional)">
+<select id="item_status">
+<option value="published">Publicado</option>
+<option value="draft">Rascunho</option>
+</select>
+<button id="saveItemBtn">Guardar conteúdo</button>
+<button id="cancelItemBtn" class="secondary" hidden>Cancelar edição</button>
+<p id="itemMessage" class="message"></p>
+<hr>
+<h3>Conteúdos existentes</h3>
+<div id="itemsList">A carregar...</div>
+</section>
 </div>
 </main>
-
 <script>
-// COLOCA AQUI OS DADOS DO TEU PROJETO SUPABASE
+// CONFIGURAÇÃO SUPABASE
 const SUPABASE_URL = "https://hdsyvikdprmdejxfdgev.supabase.co";
+
+// Coloca aqui a tua chave publishable atual.
 const SUPABASE_KEY = "sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let editingId = null;
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message) {
-  $(id).textContent = message;
+let editingGameId = null;
+let editingItemId = null;
+let bannerImageUrl = "";
+
+function msg(id,text){
+  $(id).textContent = text;
 }
 
-function clearForm() {
-  ["title","description","category","image_url","game_url","download_url"]
-    .forEach(id => $(id).value = "");
-  editingId = null;
-  $("formTitle").textContent = "Publicar novo jogo";
-  $("saveBtn").textContent = "Publicar jogo";
-  $("cancelBtn").hidden = true;
+// NAVEGAÇÃO
+function showSection(id){
+  ["siteSection","gamesSection","itemsSection"].forEach(section=>{
+    $(section).hidden = section !== id;
+  });
 }
 
-async function checkSession() {
-  const { data, error } = await db.auth.getSession();
-  if (error) showMessage("loginMessage", error.message);
+document.querySelectorAll("[data-section]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    showSection(button.dataset.section);
+  });
+});
+
+// LOGIN
+async function checkSession(){
+  const {data,error} = await db.auth.getSession();
+  if(error) msg("loginMessage",error.message);
   updateScreen(data.session);
 }
 
-function updateScreen(session) {
+function updateScreen(session){
   $("loginBox").hidden = !!session;
   $("panel").hidden = !session;
 
-  if (session) {
-    $("welcome").textContent = "Sessão iniciada: " + session.user.email;
+  if(session){
+    $("welcome").textContent = "Sessão iniciada: "+session.user.email;
+    showSection("siteSection");
+    loadSiteContent();
     loadGames();
+    loadItems();
   }
 }
 
-$("loginBtn").addEventListener("click", async () => {
-  showMessage("loginMessage", "A entrar...");
-  const { data, error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
+$("loginBtn").addEventListener("click",async()=>{
+  msg("loginMessage","A entrar...");
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
   });
 
-  if (error) {
-    showMessage("loginMessage", "Erro: " + error.message);
+  if(error){
+    msg("loginMessage","Erro: "+error.message);
     return;
   }
+
   updateScreen(data.session);
 });
 
-$("logoutBtn").addEventListener("click", async () => {
+$("logoutBtn").addEventListener("click",async()=>{
   await db.auth.signOut();
-  clearForm();
   updateScreen(null);
 });
 
-$("saveBtn").addEventListener("click", async () => {
-  const title = $("title").value.trim();
-  const game_url = $("game_url").value.trim();
+// FOTOGRAFIAS
+function previewFile(inputId,previewId){
+  const file = $(inputId).files[0];
 
-  if (!title || !game_url) {
-    showMessage("message", "Preenche o nome e o link para jogar.");
+  if(!file){
+    $(previewId).hidden = true;
     return;
   }
 
-  const game = {
-    title,
-    description: $("description").value.trim(),
-    category: $("category").value.trim(),
-    image_url: $("image_url").value.trim(),
-    game_url,
-    download_url: $("download_url").value.trim(),
-    status: "published"
-  };
-
-  showMessage("message", "A guardar...");
-
-  let result;
-  if (editingId) {
-    result = await db.from("games").update(game).eq("id", editingId);
-  } else {
-    result = await db.from("games").insert([game]);
-  }
-
-  if (result.error) {
-    showMessage("message", "Erro: " + result.error.message);
+  if(!file.type.startsWith("image/")){
+    msg("gameMessage","Seleciona um ficheiro de imagem.");
     return;
   }
 
-  showMessage("message", "Jogo guardado com sucesso!");
-  clearForm();
-  loadGames();
+  $(previewId).src = URL.createObjectURL(file);
+  $(previewId).hidden = false;
+}
+
+$("game_file").addEventListener("change",()=>{
+  previewFile("game_file","game_preview");
 });
 
-$("cancelBtn").addEventListener("click", clearForm);
+$("item_file").addEventListener("change",()=>{
+  previewFile("item_file","item_preview");
+});
 
-async function loadGames() {
-  $("gamesList").textContent = "A carregar jogos...";
+$("banner_file").addEventListener("change",()=>{
+  previewFile("banner_file","banner_preview");
+});
 
-  const { data, error } = await db
-    .from("games")
+async function uploadImage(file){
+  if(!file) return null;
+
+  if(!file.type.startsWith("image/")){
+    throw new Error("Ficheiro inválido.");
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const path = Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
+
+  const {error} = await db.storage
+    .from("game-images")
+    .upload(path,file,{upsert:false});
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from("game-images")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+// EDITAR PÁGINA INICIAL
+async function loadSiteContent(){
+  const {data,error} = await db
+    .from("site_content")
     .select("*")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
+    .eq("id",1)
+    .maybeSingle();
 
-  if (error) {
-    $("gamesList").textContent = "Erro ao carregar: " + error.message;
+  if(error){
+    msg("siteMessage","Erro: "+error.message);
     return;
   }
 
-  $("gamesList").replaceChildren();
+  if(!data) return;
 
-  if (!data || data.length === 0) {
-    $("gamesList").textContent = "Ainda não existem jogos publicados.";
+  [
+    "site_title","site_description","welcome_text",
+    "about_text","contact_email","whatsapp",
+    "facebook","tiktok","footer_text"
+  ].forEach(field=>{
+    $(field).value = data[field] || "";
+  });
+
+  bannerImageUrl = data.banner_image || "";
+
+  if(bannerImageUrl){
+    $("banner_preview").src = bannerImageUrl;
+    $("banner_preview").hidden = false;
+  }
+}
+
+$("saveSiteBtn").addEventListener("click",async()=>{
+  msg("siteMessage","A guardar...");
+
+  try{
+    const file = $("banner_file").files[0];
+
+    if(file){
+      bannerImageUrl = await uploadImage(file);
+    }
+
+    const content = {
+      site_title:$("site_title").value.trim(),
+      site_description:$("site_description").value.trim(),
+      welcome_text:$("welcome_text").value.trim(),
+      about_text:$("about_text").value.trim(),
+      contact_email:$("contact_email").value.trim(),
+      whatsapp:$("whatsapp").value.trim(),
+      facebook:$("facebook").value.trim(),
+      tiktok:$("tiktok").value.trim(),
+      footer_text:$("footer_text").value.trim(),
+      banner_image:bannerImageUrl,
+      updated_at:new Date().toISOString()
+    };
+
+    const {error} = await db
+      .from("site_content")
+      .update(content)
+      .eq("id",1);
+
+    if(error) throw error;
+
+    $("banner_file").value = "";
+    msg("siteMessage","Alterações guardadas com sucesso!");
+  }catch(error){
+    msg("siteMessage","Erro: "+error.message);
+  }
+});
+
+// JOGOS - LIMPAR FORMULÁRIO
+function clearGameForm(){
+  [
+    "game_title","game_description","game_category",
+    "game_url","download_url"
+  ].forEach(id=>$(id).value="");
+
+  $("game_file").value="";
+  $("game_preview").hidden=true;
+  $("game_status").value="published";
+  editingGameId=null;
+  $("gameFormTitle").textContent="Publicar novo jogo";
+  $("saveGameBtn").textContent="Publicar jogo";
+  $("cancelGameBtn").hidden=true;
+}
+
+$("cancelGameBtn").addEventListener("click",clearGameForm);
+
+// GUARDAR JOGOS
+$("saveGameBtn").addEventListener("click",async()=>{
+  const title = $("game_title").value.trim();
+  const game_url = $("game_url").value.trim();
+
+  if(!title || !game_url){
+    msg("gameMessage","Preenche o nome e o link para jogar.");
     return;
   }
 
-  data.forEach(game => {
-    const item = document.createElement("div");
-    item.className = "game";
+  msg("gameMessage","A guardar...");
 
-    const name = document.createElement("h3");
-    name.textContent = game.title;
+  try{
+    let image_url = editingGameImage || "";
+    const file = $("game_file").files[0];
 
-    const description = document.createElement("p");
-    description.textContent = game.description || "";
+    if(file){
+      image_url = await uploadImage(file);
+    }
 
-    const link = document.createElement("a");
-    link.textContent = "Abrir jogo";
-    link.href = game.game_url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.style.color = "#00e5ff";
+    const game = {
+      title,
+      description:$("game_description").value.trim(),
+      category:$("game_category").value.trim(),
+      image_url,
+      game_url,
+      download_url:$("download_url").value.trim(),
+      status:$("game_status").value
+    };
 
-    const edit = document.createElement("button");
-    edit.textContent = "Editar";
-    edit.addEventListener("click", () => editGame(game));
+    const result = editingGameId
+      ? await db.from("games").update(game).eq("id",editingGameId)
+      : await db.from("games").insert([game]);
 
-    const remove = document.createElement("button");
-    remove.textContent = "Eliminar";
-    remove.className = "danger";
-    remove.addEventListener("click", () => deleteGame(game.id));
+    if(result.error) throw result.error;
 
-    item.append(name, description, link, document.createElement("br"), edit, remove);
-    $("gamesList").appendChild(item);
+    msg("gameMessage","Jogo guardado com sucesso!");
+    clearGameForm();
+    loadGames();
+
+  }catch(error){
+    msg("gameMessage","Erro: "+error.message);
+  }
+});
+
+let editingGameImage = "";
+
+// EDITAR JOGO
+function editGame(game){
+  editingGameId = game.id;
+  editingGameImage = game.image_url || "";
+
+  $("game_title").value = game.title || "";
+  $("game_description").value = game.description || "";
+  $("game_category").value = game.category || "";
+  $("game_url").value = game.game_url || "";
+  $("download_url").value = game.download_url || "";
+  $("game_status").value = game.status || "published";
+
+  $("game_file").value = "";
+
+  if(editingGameImage){
+    $("game_preview").src = editingGameImage;
+    $("game_preview").hidden = false;
+  }else{
+    $("game_preview").hidden = true;
+  }
+
+  $("gameFormTitle").textContent = "Editar jogo";
+  $("saveGameBtn").textContent = "Guardar alterações";
+  $("cancelGameBtn").hidden = false;
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+// CARREGAR OUTROS CONTEÚDOS
+async function loadItems(){
+  $("itemsList").textContent="A carregar conteúdos...";
+
+  const {data,error} = await db
+    .from("site_items")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("itemsList").textContent="Erro: "+error.message;
+    return;
+  }
+
+  $("itemsList").replaceChildren();
+
+  if(!data || !data.length){
+    $("itemsList").textContent="Ainda não existem conteúdos.";
+    return;
+  }
+
+  data.forEach(item=>{
+    const box=document.createElement("div");
+    box.className="game";
+
+    const title=document.createElement("h3");
+    title.textContent=item.title;
+
+    const description=document.createElement("p");
+    description.textContent=item.description || "";
+
+    const type=document.createElement("small");
+    type.textContent="Tipo: "+item.type+" | Estado: "+item.status;
+
+    const edit=document.createElement("button");
+    edit.textContent="Editar";
+    edit.addEventListener("click",()=>editItem(item));
+
+    const remove=document.createElement("button");
+    remove.textContent="Eliminar";
+    remove.className="danger";
+    remove.addEventListener("click",()=>deleteItem(item.id));
+
+    box.append(title,description,type,document.createElement("br"),edit,remove);
+    $("itemsList").appendChild(box);
   });
 }
 
-function editGame(game) {
-  editingId = game.id;
-  $("title").value = game.title || "";
-  $("description").value = game.description || "";
-  $("category").value = game.category || "";
-  $("image_url").value = game.image_url || "";
-  $("game_url").value = game.game_url || "";
-  $("download_url").value = game.download_url || "";
-  $("formTitle").textContent = "Editar jogo";
-  $("saveBtn").textContent = "Guardar alterações";
-  $("cancelBtn").hidden = false;
-  window.scrollTo({ top: 0, behavior: "smooth" });
+// LIMPAR FORMULÁRIO DE CONTEÚDOS
+let editingItemImage = "";
+
+function clearItemForm(){
+  ["item_title","item_description","item_content","item_link"]
+    .forEach(id=>$(id).value="");
+
+  $("item_file").value="";
+  $("item_preview").hidden=true;
+  $("item_type").value="opportunity";
+  $("item_status").value="published";
+
+  editingItemId=null;
+  editingItemImage="";
+
+  $("itemFormTitle").textContent="Adicionar conteúdo";
+  $("saveItemBtn").textContent="Guardar conteúdo";
+  $("cancelItemBtn").hidden=true;
 }
 
-async function deleteGame(id) {
-  if (!confirm("Tens a certeza que queres eliminar este jogo?")) return;
+$("cancelItemBtn").addEventListener("click",clearItemForm);
 
-  const { error } = await db.from("games").delete().eq("id", id);
+// GUARDAR CONTEÚDOS
+$("saveItemBtn").addEventListener("click",async()=>{
+  const title=$("item_title").value.trim();
 
-  if (error) {
-    alert("Erro ao eliminar: " + error.message);
+  if(!title){
+    msg("itemMessage","Escreve o título.");
+    return;
+  }
+
+  msg("itemMessage","A guardar...");
+
+  try{
+    let image_url=editingItemImage;
+    const file=$("item_file").files[0];
+
+    if(file){
+      image_url=await uploadImage(file);
+    }
+
+    const content={
+      type:$("item_type").value,
+      title,
+      description:$("item_description").value.trim(),
+      content:$("item_content").value.trim(),
+      image_url:image_url || null,
+      link_url:$("item_link").value.trim(),
+      status:$("item_status").value
+    };
+
+    const result=editingItemId
+      ? await db.from("site_items").update(content).eq("id",editingItemId)
+      : await db.from("site_items").insert([content]);
+
+    if(result.error) throw result.error;
+
+    msg("itemMessage","Conteúdo guardado com sucesso!");
+    clearItemForm();
+    loadItems();
+
+  }catch(error){
+    msg("itemMessage","Erro: "+error.message);
+  }
+});
+
+// EDITAR CONTEÚDO
+function editItem(item){
+  editingItemId=item.id;
+  editingItemImage=item.image_url || "";
+
+  $("item_type").value=item.type || "opportunity";
+  $("item_title").value=item.title || "";
+  $("item_description").value=item.description || "";
+  $("item_content").value=item.content || "";
+  $("item_link").value=item.link_url || "";
+  $("item_status").value=item.status || "published";
+  $("item_file").value="";
+
+  if(editingItemImage){
+    $("item_preview").src=editingItemImage;
+    $("item_preview").hidden=false;
+  }else{
+    $("item_preview").hidden=true;
+  }
+
+  $("itemFormTitle").textContent="Editar conteúdo";
+  $("saveItemBtn").textContent="Guardar alterações";
+  $("cancelItemBtn").hidden=false;
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ELIMINAR CONTEÚDO
+async function deleteItem(id){
+  if(!confirm("Queres eliminar este conteúdo?")) return;
+
+  const {error}=await db
+    .from("site_items")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Erro: "+error.message);
+    return;
+  }
+
+  alert("Conteúdo eliminado.");
+  loadItems();
+}
+
+// ELIMINAR JOGO
+async function deleteGame(id){
+  if(!confirm("Queres eliminar este jogo?")) return;
+
+  const {error}=await db
+    .from("games")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Erro: "+error.message);
     return;
   }
 
@@ -237,7 +593,8 @@ async function deleteGame(id) {
   loadGames();
 }
 
-db.auth.onAuthStateChange((_event, session) => {
+// INICIAR PAINEL
+db.auth.onAuthStateChange((_event,session)=>{
   updateScreen(session);
 });
 
