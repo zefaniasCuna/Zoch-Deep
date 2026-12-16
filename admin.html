@@ -3,20 +3,21 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Administração | ZOCH DEEP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração - ZOCH DEEP</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
-header{background:#151d35;padding:22px;text-align:center;border-bottom:2px solid #7655ff}
+body{margin:0;background:#090d19;color:white;font-family:Arial}
+header{text-align:center;padding:20px;background:#151d35}
 h1{color:#a995ff}
-main{max-width:850px;margin:25px auto;padding:15px}
+main{max-width:800px;margin:20px auto;padding:15px}
 .card{background:#151d35;padding:20px;border-radius:12px;margin-bottom:20px}
 input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;background:#080e20;color:white;border:1px solid #59658a;border-radius:7px}
-button{background:#7655ff;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer}
+button{background:#7655ff;color:white;border:0;padding:12px;border-radius:7px;cursor:pointer;margin:5px}
+img{max-width:100%;border-radius:10px}
+.cover{width:100%;max-height:220px;object-fit:cover;margin:10px 0}
+.item{border-bottom:1px solid #39415b;padding:15px 0}
 a{color:#b6a4ff}
-.item{padding:12px;border-bottom:1px solid #39415b}
-small{color:#aeb6ce}
 </style>
 </head>
 <body>
@@ -28,12 +29,13 @@ small{color:#aeb6ce}
 <main>
 <div class="card">
 <h2>Adicionar jogo</h2>
+
 <form id="gameForm">
 <label>Nome do jogo</label>
-<input id="nome" required placeholder="Nome do jogo">
+<input id="nome" required>
 
 <label>Descrição</label>
-<textarea id="descricao" required placeholder="Descrição do jogo"></textarea>
+<textarea id="descricao" required></textarea>
 
 <label>Categoria</label>
 <select id="categoria">
@@ -43,82 +45,137 @@ small{color:#aeb6ce}
 <option>Jogo criado com IA</option>
 </select>
 
-<label>Link para jogar ou descarregar</label>
+<label>Link do jogo</label>
 <input id="link" type="url" required placeholder="https://...">
 
-<label>Imagem da capa (URL)</label>
-<input id="imagem" type="url" placeholder="https://...">
+<label>Escolher capa na galeria</label>
+<input id="arquivo" type="file" accept="image/*">
 
-<button type="submit">Adicionar jogo</button>
+<label>Ou colocar URL da imagem</label>
+<input id="imagemUrl" type="url" placeholder="https://...">
+
+<img id="preview" class="cover" hidden alt="Pré-visualização da capa">
+
+<button type="submit">Guardar jogo</button>
 </form>
 </div>
 
 <div class="card">
 <h2>Biblioteca de jogos</h2>
-<div id="lista">Ainda não há jogos guardados neste navegador.</div>
+<div id="lista"></div>
 </div>
 
-<div class="card">
-<h2>Outras áreas</h2>
-<p>🎵 Música e trabalhos</p>
-<p>🎮 Oportunidades para gamers</p>
-<p>🌐 Personalização do site</p>
-<small>Estas áreas serão ligadas nas próximas etapas.</small>
-</div>
-
-<p><a href="index.html">← Voltar ao site público</a></p>
+<p><a href="index.html">Voltar ao site público</a></p>
 </main>
 
 <script>
 const form=document.getElementById("gameForm");
+const arquivo=document.getElementById("arquivo");
+const imagemUrl=document.getElementById("imagemUrl");
+const preview=document.getElementById("preview");
 const lista=document.getElementById("lista");
 
-let jogos=JSON.parse(localStorage.getItem("zoch_jogos")||"[]");
+let capaSelecionada="";
 
-function mostrar(){
-lista.innerHTML="";
-if(!jogos.length){
-lista.textContent="Ainda não há jogos guardados neste navegador.";
-return;
-}
-jogos.forEach((j,i)=>{
-const item=document.createElement("div");
-item.className="item";
-const titulo=document.createElement("h3");
-titulo.textContent=j.nome;
-const descricao=document.createElement("p");
-descricao.textContent=j.descricao;
-const categoria=document.createElement("small");
-categoria.textContent=j.categoria+" — ";
-const link=document.createElement("a");
-link.href=j.link;
-link.textContent="Abrir jogo";
-link.target="_blank";
-link.rel="noopener";
-const apagar=document.createElement("button");
-apagar.textContent="Eliminar";
-apagar.onclick=()=>{jogos.splice(i,1);guardar();};
-item.append(titulo,descricao,categoria,link,document.createElement("br"),apagar);
-lista.append(item);
+arquivo.addEventListener("change",()=>{
+ const file=arquivo.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+ alert("Escolhe um ficheiro de imagem.");
+ return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+ capaSelecionada=reader.result;
+ preview.src=capaSelecionada;
+ preview.hidden=false;
+ imagemUrl.value="";
+ };
+ reader.readAsDataURL(file);
 });
-}
+
+imagemUrl.addEventListener("input",()=>{
+ if(imagemUrl.value){
+ capaSelecionada=imagemUrl.value;
+ preview.src=capaSelecionada;
+ preview.hidden=false;
+ }
+});
+
+let jogos=[];
+try{
+ jogos=JSON.parse(localStorage.getItem("zoch_jogos")||"[]");
+}catch(e){jogos=[];}
 
 function guardar(){
-localStorage.setItem("zoch_jogos",JSON.stringify(jogos));
-mostrar();
+ try{
+ localStorage.setItem("zoch_jogos",JSON.stringify(jogos));
+ mostrar();
+ }catch(e){
+ alert("A imagem é demasiado grande. Escolhe uma imagem mais pequena.");
+ }
+}
+
+function mostrar(){
+ lista.innerHTML="";
+ if(!jogos.length){
+ lista.textContent="Ainda não há jogos.";
+ return;
+ }
+ jogos.forEach((j,i)=>{
+ const item=document.createElement("div");
+ item.className="item";
+
+ if(j.imagem){
+ const img=document.createElement("img");
+ img.src=j.imagem;
+ img.className="cover";
+ img.alt="Capa de "+j.nome;
+ item.append(img);
+ }
+
+ const titulo=document.createElement("h3");
+ titulo.textContent=j.nome;
+ const desc=document.createElement("p");
+ desc.textContent=j.descricao;
+ const cat=document.createElement("p");
+ cat.textContent=j.categoria;
+
+ const link=document.createElement("a");
+ link.href=j.link;
+ link.target="_blank";
+ link.rel="noopener";
+ link.textContent="Abrir jogo";
+
+ const apagar=document.createElement("button");
+ apagar.textContent="Eliminar";
+ apagar.onclick=()=>{
+ if(confirm("Eliminar este jogo?")){
+ jogos.splice(i,1);
+ guardar();
+ }
+ };
+
+ item.append(titulo,desc,cat,link,document.createElement("br"),apagar);
+ lista.append(item);
+ });
 }
 
 form.addEventListener("submit",e=>{
-e.preventDefault();
-jogos.push({
-nome:document.getElementById("nome").value,
-descricao:document.getElementById("descricao").value,
-categoria:document.getElementById("categoria").value,
-link:document.getElementById("link").value,
-imagem:document.getElementById("imagem").value
-});
-guardar();
-form.reset();
+ e.preventDefault();
+ const imagem=capaSelecionada||imagemUrl.value;
+ jogos.push({
+ nome:document.getElementById("nome").value,
+ descricao:document.getElementById("descricao").value,
+ categoria:document.getElementById("categoria").value,
+ link:document.getElementById("link").value,
+ imagem:imagem
+ });
+ guardar();
+ form.reset();
+ capaSelecionada="";
+ preview.hidden=true;
+ preview.removeAttribute("src");
 });
 
 mostrar();
