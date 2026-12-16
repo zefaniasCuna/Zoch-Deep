@@ -1,40 +1,304 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="ZOCH DEEP — jogos, oportunidades, torneios e música.">
 <title>ZOCH DEEP | Jogos & Música</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#080b14;--panel:#121a2b;--line:#29364d;--txt:#f5f7ff;--muted:#aab5c9;--cyan:#22d3ee;--purple:#8b5cf6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#252052 0,transparent 34%),var(--bg);color:var(--txt);font-family:Arial,sans-serif}
-a{color:inherit;text-decoration:none}header{position:sticky;top:0;z-index:4;background:#080b14ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav{max-width:1100px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.logo{font-weight:900;letter-spacing:2px;font-size:21px}.logo span,h1 span{color:var(--cyan)}.links{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
-.hero,main section{max-width:1100px;margin:auto;padding-left:20px;padding-right:20px}.hero{padding-top:76px;padding-bottom:65px}.tag{color:var(--cyan);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:bold}h1{font-size:clamp(48px,10vw,84px);letter-spacing:-4px;line-height:.95;margin:16px 0}.hero p,.muted{color:var(--muted);line-height:1.7;max-width:680px}
-.btn{display:inline-block;padding:12px 17px;border-radius:9px;background:linear-gradient(100deg,var(--purple),#4f46e5);font-weight:bold;border:0;color:white;cursor:pointer}.btn.alt{background:transparent;border:1px solid #566078}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-main section{padding-top:30px;padding-bottom:42px}.heading{font-size:27px;margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.card{background:linear-gradient(145deg,#182238,#0e1422);border:1px solid var(--line);border-radius:14px;padding:17px;overflow:hidden}.cover{width:100%;height:125px;object-fit:cover;border-radius:9px;background:#202b42}.card h3{margin:12px 0 7px}.card p{color:var(--muted);font-size:14px;line-height:1.55}.pill{display:inline-block;border:1px solid #526078;color:#d6e1f5;border-radius:20px;padding:4px 9px;font-size:11px;margin:3px 4px 4px 0}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.controls input,.controls select{background:#111a2b;color:white;border:1px solid #40506a;padding:11px;border-radius:8px;min-width:180px}
-.notice{border:1px solid #695c31;background:#2b2516;border-radius:12px;padding:14px;color:#f5e6b8;font-size:13px;line-height:1.6;margin-top:18px}.contact{background:linear-gradient(120deg,#171b3b,#101827);border:1px solid #34365c;border-radius:16px;padding:22px}footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var(--muted);font-size:13px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 80% 0%,#252052 0,transparent 34%),var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:4;background:#080b14ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav{max-width:1100px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:2px;font-size:21px}
+.logo span,h1 span{color:var(--cyan)}
+.links{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.hero,main section{max-width:1100px;margin:auto;padding-left:20px;padding-right:20px}
+.hero{padding-top:76px;padding-bottom:65px}
+.tag{color:var(--cyan);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:bold}
+h1{font-size:clamp(48px,10vw,84px);letter-spacing:-4px;line-height:.95;margin:16px 0}
+.hero p,.muted{color:var(--muted);line-height:1.7;max-width:680px}
+.btn{display:inline-block;padding:12px 17px;border-radius:9px;background:linear-gradient(100deg,var(--purple),#4f46e5);font-weight:bold;border:0;color:white;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid #566078}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+main section{padding-top:30px;padding-bottom:42px}
+.heading{font-size:27px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:linear-gradient(145deg,#182238,#0e1422);border:1px solid var(--line);border-radius:14px;padding:17px;overflow:hidden}
+.cover{width:100%;height:125px;object-fit:cover;border-radius:9px;background:#202b42}
+.card h3{margin:12px 0 7px}
+.card p{color:var(--muted);font-size:14px;line-height:1.55}
+.pill{display:inline-block;border:1px solid #526078;color:#d6e1f5;border-radius:20px;padding:4px 9px;font-size:11px;margin:3px 4px 4px 0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.controls input,.controls select{background:#111a2b;color:white;border:1px solid #40506a;padding:11px;border-radius:8px;min-width:180px}
+.notice{border:1px solid #695c31;background:#2b2516;border-radius:12px;padding:14px;color:#f5e6b8;font-size:13px;line-height:1.6;margin-top:18px}
+.contact{background:linear-gradient(120deg,#171b3b,#101827);border:1px solid #34365c;border-radius:16px;padding:22px}
+footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var(--muted);font-size:13px}
 @media(max-width:600px){nav{align-items:flex-start;flex-direction:column}h1{letter-spacing:-2px}}
-</style></head>
+</style>
+</head>
 <body>
-<header><nav><a class="logo" href="#inicio">ZOCH <span>DEEP</span></a><div class="links"><a href="#jogos">Jogos</a><a href="#oportunidades">Oportunidades</a><a href="#musica">Música</a><a href="#sobre">Sobre</a><a href="#contacto">Contacto</a><a href="admin.html">Administração</a></div></nav></header>
+<header>
+<nav>
+<a class="logo" href="#inicio">ZOCH <span>DEEP</span></a>
+<div class="links">
+<a href="#jogos">Jogos</a>
+<a href="#oportunidades">Oportunidades</a>
+<a href="#musica">Música</a>
+<a href="#sobre">Sobre</a>
+<a href="#contacto">Contacto</a>
+<a href="admin.html">Administração</a>
+</div>
+</nav>
+</header>
+
 <main>
-<section class="hero" id="inicio"><div class="tag">Jogos • Comunidade • Música</div><h1>ZOCH <span>DEEP</span></h1><p>Descobre jogos para Android, consulta informações e encontra os respetivos links oficiais. Acompanha torneios, oportunidades e os projetos musicais Zoch Deep.</p><div class="actions"><a class="btn" href="#jogos">Explorar jogos</a><a class="btn alt" href="#oportunidades">Ver oportunidades</a></div></section>
-<section id="jogos"><h2 class="heading">Biblioteca de jogos</h2><p class="muted">Pesquisa jogos e abre o link de download indicado. Confirma sempre que o endereço é oficial e compatível com o teu dispositivo.</p>
-<div class="controls"><input id="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo"><select id="category"><option value="">Todas as categorias</option><option>Corridas</option><option>Futebol</option><option>Caminhões</option><option>Aventura</option><option>Estratégia</option><option>Outros</option></select></div>
-<div class="grid" id="games"></div><p class="muted" id="empty" hidden>Ainda não há jogos nesta categoria. Volta mais tarde.</p>
-<div class="notice"><strong>Segurança:</strong> descarrega apenas de lojas ou páginas oficiais. Evita ficheiros modificados, pedidos de palavra-passe, pagamentos inesperados e aplicações de origem desconhecida.</div></section>
-<section id="oportunidades"><h2 class="heading">Torneios e oportunidades</h2><p class="muted">Espaço para divulgar torneios, competições, eventos e oportunidades legítimas para jogadores.</p><div class="grid"><article class="card"><h3>🏆 Torneios</h3><p>Datas, regras, organizadores e instruções de inscrição serão publicados quando confirmados.</p><span class="pill">A anunciar</span></article><article class="card"><h3>🎁 Prémios</h3><p>Informações sobre prémios e respetivas condições, sem promessas de ganhos garantidos.</p><span class="pill">A anunciar</span></article><article class="card"><h3>🎮 Jogos gratuitos</h3><p>Descobre jogos gratuitos e as plataformas oficiais onde estão disponíveis.</p><span class="pill">Em atualização</span></article></div></section>
-<section id="musica"><h2 class="heading">Música Zoch Deep</h2><p class="muted">Em breve: instrumentais, lançamentos, vídeos e projetos musicais.</p><div class="grid"><article class="card"><h3>♫ Instrumentais</h3><p>Adiciona os teus beats e respetivos links de audição.</p></article><article class="card"><h3>♫ Lançamentos</h3><p>Partilha as tuas músicas e novidades.</p></article><article class="card"><h3>♫ Vídeos</h3><p>Apresenta videoclipes e conteúdos.</p></article></div></section>
-<section id="sobre"><h2 class="heading">Sobre o projeto</h2><p class="muted">ZOCH DEEP é um espaço de divulgação de jogos, oportunidades para gamers e projetos musicais. O objetivo é reunir informação útil num só lugar.</p></section>
-<section id="contacto"><div class="contact"><h2 class="heading">Contacto</h2><p class="muted">Adiciona os teus contactos e redes sociais oficiais quando estiverem prontos.</p></div></section>
-</main><footer>© 2026 ZOCH DEEP — Jogos, oportunidades e música.</footer>
+<section class="hero" id="inicio">
+<div class="tag">Jogos • Comunidade • Música</div>
+<h1 id="heroTitle">ZOCH <span>DEEP</span></h1>
+<p id="heroDescription">Descobre jogos para Android, consulta informações e encontra os respetivos links oficiais. Acompanha torneios, oportunidades e os projetos musicais Zoch Deep.</p>
+<div class="actions">
+<a class="btn" href="#jogos">Explorar jogos</a>
+<a class="btn alt" href="#oportunidades">Ver oportunidades</a>
+</div>
+</section>
+
+<section id="jogos">
+<h2 class="heading">Biblioteca de jogos</h2>
+<p class="muted">Pesquisa jogos e abre o link de download indicado. Confirma sempre que o endereço é oficial e compatível com o teu dispositivo.</p>
+<div class="controls">
+<input id="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo">
+<select id="category">
+<option value="">Todas as categorias</option>
+<option>Corridas</option>
+<option>Futebol</option>
+<option>Caminhões</option>
+<option>Aventura</option>
+<option>Estratégia</option>
+<option>Outros</option>
+</select>
+</div>
+<div class="grid" id="games"></div>
+<p class="muted" id="empty" hidden>Ainda não há jogos publicados nesta categoria. Volta mais tarde.</p>
+<p class="muted" id="loading">A carregar jogos...</p>
+<div class="notice"><strong>Segurança:</strong> descarrega apenas de lojas ou páginas oficiais. Evita ficheiros modificados, pedidos de palavra-passe, pagamentos inesperados e aplicações de origem desconhecida.</div>
+</section>
+
+<section id="oportunidades">
+<h2 class="heading">Torneios e oportunidades</h2>
+<p class="muted">Espaço para divulgar torneios, competições, eventos e oportunidades legítimas para jogadores.</p>
+<div class="grid">
+<article class="card"><h3>🏆 Torneios</h3><p>Datas, regras, organizadores e instruções de inscrição serão publicados quando confirmados.</p><span class="pill">A anunciar</span></article>
+<article class="card"><h3>🎁 Prémios</h3><p>Informações sobre prémios e respetivas condições, sem promessas de ganhos garantidos.</p><span class="pill">A anunciar</span></article>
+<article class="card"><h3>🎮 Jogos gratuitos</h3><p>Descobre jogos gratuitos e as plataformas oficiais onde estão disponíveis.</p><span class="pill">Em atualização</span></article>
+</div>
+</section>
+
+<section id="musica">
+<h2 class="heading">Música Zoch Deep</h2>
+<p class="muted">Em breve: instrumentais, lançamentos, vídeos e projetos musicais.</p>
+<div class="grid">
+<article class="card"><h3>♫ Instrumentais</h3><p>Adiciona os teus beats e respetivos links de audição.</p></article>
+<article class="card"><h3>♫ Lançamentos</h3><p>Partilha as tuas músicas e novidades.</p></article>
+<article class="card"><h3>♫ Vídeos</h3><p>Apresenta videoclipes e conteúdos.</p></article>
+</div>
+</section>
+
+<section id="sobre">
+<h2 class="heading">Sobre o projeto</h2>
+<p class="muted" id="aboutText">ZOCH DEEP é um espaço de divulgação de jogos, oportunidades para gamers e projetos musicais. O objetivo é reunir informação útil num só lugar.</p>
+</section>
+
+<section id="contacto">
+<div class="contact">
+<h2 class="heading">Contacto</h2>
+<p class="muted" id="contactText">Adiciona os teus contactos e redes sociais oficiais quando estiverem prontos.</p>
+<div id="socialLinks"></div>
+</div>
+</section>
+</main>
+
+<footer id="footerText">© 2026 ZOCH DEEP — Jogos, oportunidades e música.</footer>
+
 <script>
-const starter=[
- {id:1,name:"Exemplo: jogo de corridas",category:"Corridas",description:"Substitui este exemplo pelos dados de um jogo real.",image:"",url:"https://play.google.com/store",source:"Google Play"},
- {id:2,name:"Exemplo: jogo de futebol",category:"Futebol",description:"Adiciona uma descrição curta e correta do jogo.",image:"",url:"https://play.google.com/store",source:"Google Play"}
-];
-function readGames(){try{return JSON.parse(localStorage.getItem("zd_games"))||starter}catch(e){return starter}}
-function render(){const q=document.getElementById("search").value.toLowerCase(),c=document.getElementById("category").value;const list=readGames().filter(g=>(g.name+" "+g.description).toLowerCase().includes(q)&&(!c||g.category===c));const root=document.getElementById("games");root.innerHTML="";document.getElementById("empty").hidden=!!list.length;list.forEach(g=>{const el=document.createElement("article");el.className="card";const img=document.createElement("img");img.className="cover";img.alt="Capa de "+g.name;img.src=g.image||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"500\" height=\"250\"><rect width=\"100%\" height=\"100%\" fill=\"#202b42\"/><text x=\"50%\" y=\"54%\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"28\">ZOCH DEEP</text></svg>');const h=document.createElement("h3");h.textContent=g.name;const p=document.createElement("p");p.textContent=g.description;const tag=document.createElement("span");tag.className="pill";tag.textContent=g.category;const a=document.createElement("a");a.className="btn";a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir download";el.append(img,h,p,tag,document.createElement("br"),a);root.append(el)})}
-document.getElementById("search").addEventListener("input",render);document.getElementById("category").addEventListener("change",render);render();
-</script></body></html>
+const SUPABASE_URL = "https://hdsyvikdprmdejxfdgev.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let allGames = [];
+
+function safeLink(value){
+  try{
+    const url = new URL(value);
+    return ["https:","http:"].includes(url.protocol) ? url.href : "";
+  }catch(e){return "";}
+}
+
+function placeholder(){
+  return "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="250"><rect width="100%" height="100%" fill="#202b42"/><text x="50%" y="54%" text-anchor="middle" fill="#22d3ee" font-size="28">ZOCH DEEP</text></svg>'
+  );
+}
+
+function renderGames(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const c=document.getElementById("category").value;
+  const list=allGames.filter(g=>
+    (g.title+" "+(g.description||"")).toLowerCase().includes(q) &&
+    (!c || g.category===c)
+  );
+
+  const root=document.getElementById("games");
+  root.replaceChildren();
+  document.getElementById("empty").hidden=!!list.length;
+
+  list.forEach(g=>{
+    const el=document.createElement("article");
+    el.className="card";
+
+    const img=document.createElement("img");
+    img.className="cover";
+    img.alt="Capa de "+g.title;
+    img.src=safeLink(g.image_url)||placeholder();
+    img.onerror=()=>{img.src=placeholder();};
+
+    const h=document.createElement("h3");
+    h.textContent=g.title;
+
+    const p=document.createElement("p");
+    p.textContent=g.description||"Sem descrição.";
+
+    const tag=document.createElement("span");
+    tag.className="pill";
+    tag.textContent=g.category||"Outros";
+
+    el.append(img,h,p,tag);
+
+    const link=safeLink(g.download_url)||safeLink(g.game_url);
+    if(link){
+      const a=document.createElement("a");
+      a.className="btn";
+      a.href=link;
+      a.target="_blank";
+      a.rel="noopener noreferrer";
+      a.textContent="Abrir download";
+      el.append(document.createElement("br"),a);
+    }
+
+    root.append(el);
+  });
+}
+
+async function loadGames(){
+  document.getElementById("loading").hidden=false;
+
+  const {data,error}=await db
+    .from("games")
+    .select("id,title,description,category,image_url,game_url,download_url,status")
+    .eq("status","published")
+    .order("created_at",{ascending:false});
+
+  document.getElementById("loading").hidden=true;
+
+  if(error){
+    document.getElementById("loading").hidden=false;
+    document.getElementById("loading").textContent="Não foi possível carregar os jogos. Tenta novamente mais tarde.";
+    console.error(error);
+    return;
+  }
+
+  allGames=data||[];
+  renderGames();
+}
+
+async function loadSiteContent(){
+  const {data,error}=await db
+    .from("site_content")
+    .select("*")
+    .eq("id",1)
+    .maybeSingle();
+
+  if(error){
+    console.error("Erro ao carregar conteúdo:",error);
+    return;
+  }
+
+  if(!data)return;
+
+  if(data.site_title){
+    document.title=data.site_title+" | Jogos & Música";
+    document.getElementById("heroTitle").textContent=data.site_title;
+  }
+
+  if(data.site_description){
+    document.querySelector('meta[name="description"]').content=data.site_description;
+    document.getElementById("heroDescription").textContent=data.site_description;
+  }
+
+  if(data.welcome_text){
+    document.querySelector(".hero .tag").textContent=data.welcome_text;
+  }
+
+  if(data.about_text){
+    document.getElementById("aboutText").textContent=data.about_text;
+  }
+
+  const box=document.getElementById("socialLinks");
+  box.replaceChildren();
+
+  if(data.contact_email){
+    const email=document.createElement("a");
+    email.href="mailto:"+data.contact_email;
+    email.textContent="Email: "+data.contact_email;
+    box.append(email);
+  }
+
+  if(data.whatsapp){
+    const phone=data.whatsapp.replace(/\D/g,"");
+    if(phone){
+      const wa=document.createElement("a");
+      wa.href="https://wa.me/"+phone;
+      wa.target="_blank";
+      wa.rel="noopener noreferrer";
+      wa.textContent="WhatsApp";
+      box.append(" • ",wa);
+    }
+  }
+
+  if(data.facebook){
+    const a=document.createElement("a");
+    a.href=safeLink(data.facebook)||"#";
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent="Facebook";
+    box.append(" • ",a);
+  }
+
+  if(data.tiktok){
+    const a=document.createElement("a");
+    a.href=safeLink(data.tiktok)||"#";
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent="TikTok";
+    box.append(" • ",a);
+  }
+
+  if(data.footer_text){
+    document.getElementById("footerText").textContent=data.footer_text;
+  }
+}
+
+document.getElementById("search").addEventListener("input",renderGames);
+document.getElementById("category").addEventListener("change",renderGames);
+
+async function start(){
+  await Promise.all([loadSiteContent(),loadGames()]);
+}
+start();
+</script>
+</body>
+</html>
