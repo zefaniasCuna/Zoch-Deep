@@ -3,31 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="ZOCH DEEP é uma plataforma moçambicana de jogos, música, torneios, oportunidades e conteúdos digitais. Descobre e participa!">
-<title>ZOCH DEEP | Jogos, Música e Oportunidades em Moçambique</title>
+<meta name="description" content="ZOCH DEEP é uma plataforma moçambicana de jogos, música, torneios, oportunidades e conteúdos digitais.">
+<title>ZOCH DEEP | Jogos, Música e Oportunidades</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#080b14;--panel:#121a2b;--line:#29364d;--txt:#f5f7ff;--muted:#aab5c9;--cyan:#22d3ee;--purple:#8b5cf6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(circle at 80% 0%,#252052 0,transparent 34%),var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+:root{
+--bg:#080b14;
+--panel:#121a2b;
+--line:#29364d;
+--txt:#f5f7ff;
+--muted:#aab5c9;
+--cyan:#22d3ee;
+--purple:#8b5cf6
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+background:radial-gradient(circle at 80% 0%,#252052 0,transparent 34%),var(--bg);
+color:var(--txt);
+font-family:Arial,sans-serif
+}
 a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:4;background:#080b14ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav{max-width:1100px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header{
+position:sticky;top:0;z-index:4;
+background:#080b14ed;
+border-bottom:1px solid var(--line)
+}
+nav{
+max-width:1100px;margin:auto;padding:15px 20px;
+display:flex;justify-content:space-between;
+align-items:center;gap:15px;flex-wrap:wrap
+}
 .logo{font-weight:900;letter-spacing:2px;font-size:21px}
 .logo span,h1 span{color:var(--cyan)}
 .links{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
-.hero,main section{max-width:1100px;margin:auto;padding-left:20px;padding-right:20px}
+.hero,main section{
+max-width:1100px;margin:auto;
+padding-left:20px;padding-right:20px
+}
 .hero{padding-top:76px;padding-bottom:65px}
 .tag{color:var(--cyan);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:bold}
 h1{font-size:clamp(48px,10vw,84px);letter-spacing:-4px;line-height:.95;margin:16px 0}
 .hero p,.muted{color:var(--muted);line-height:1.7;max-width:680px}
-.btn{display:inline-block;padding:12px 17px;border-radius:9px;background:linear-gradient(100deg,var(--purple),#4f46e5);font-weight:bold;border:0;color:white;cursor:pointer}
+.btn{
+display:inline-block;padding:12px 17px;border-radius:9px;
+background:linear-gradient(100deg,var(--purple),#4f46e5);
+font-weight:bold;border:0;color:white;cursor:pointer
+}
 .btn.alt{background:transparent;border:1px solid #566078}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 main section{padding-top:30px;padding-bottom:42px}
 .heading{font-size:27px;margin:0 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card{background:linear-gradient(145deg,#182238,#0e1422);border:1px solid var(--line);border-radius:14px;padding:17px;overflow:hidden}
+.card{
+background:linear-gradient(145deg,#182238,#0e1422);
+border:1px solid var(--line);border-radius:14px;
+padding:17px;overflow:hidden
+}
 .cover{width:100%;height:125px;object-fit:cover;border-radius:9px;background:#202b42}
 .card h3{margin:12px 0 7px}
 .card p{color:var(--muted);font-size:14px;line-height:1.55}
@@ -37,10 +71,60 @@ main section{padding-top:30px;padding-bottom:42px}
 .notice{border:1px solid #695c31;background:#2b2516;border-radius:12px;padding:14px;color:#f5e6b8;font-size:13px;line-height:1.6;margin-top:18px}
 .contact{background:linear-gradient(120deg,#171b3b,#101827);border:1px solid #34365c;border-radius:16px;padding:22px}
 footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var(--muted);font-size:13px}
-@media(max-width:600px){nav{align-items:flex-start;flex-direction:column}h1{letter-spacing:-2px}}
+
+@media(max-width:600px){
+nav{align-items:flex-start;flex-direction:column}
+h1{letter-spacing:-2px}
+}
+
+/* ZOCH AI */
+#zoch-ai-button{
+position:fixed;right:16px;bottom:18px;z-index:9999;
+background:linear-gradient(100deg,#8b5cf6,#4f46e5);
+color:white;border:0;border-radius:30px;
+padding:15px 19px;font-weight:bold;font-size:15px;
+box-shadow:0 4px 20px #0008;cursor:pointer
+}
+#zoch-chat{
+display:none;position:fixed;right:12px;bottom:82px;
+width:min(350px,calc(100vw - 24px));
+height:430px;max-height:70vh;
+z-index:9999;background:#121a2b;
+border:1px solid #22d3ee;border-radius:16px;
+overflow:hidden;box-shadow:0 5px 25px #0009
+}
+#zoch-chat header{
+position:static;padding:14px;
+display:flex;justify-content:space-between;
+align-items:center;background:#182238
+}
+#zoch-chat h3{margin:0;color:#22d3ee}
+#zoch-close{background:none;border:0;color:white;font-size:22px;cursor:pointer}
+#zoch-messages{
+height:calc(100% - 120px);overflow-y:auto;
+padding:13px;font-size:14px;line-height:1.5
+}
+.zoch-message{padding:10px;margin:8px 0;border-radius:10px;max-width:90%;overflow-wrap:anywhere}
+.zoch-bot{background:#202b42}
+.zoch-user{background:#4f46e5;margin-left:auto}
+#zoch-form{
+display:flex;gap:6px;padding:10px;
+border-top:1px solid #29364d
+}
+#zoch-question{
+flex:1;min-width:0;padding:11px;
+border-radius:8px;border:1px solid #40506a;
+background:#080b14;color:white
+}
+#zoch-form button{
+background:#22d3ee;color:#080b14;border:0;
+border-radius:8px;padding:10px;font-weight:bold
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <nav>
 <a class="logo" href="#inicio">ZOCH <span>DEEP</span></a>
@@ -57,6 +141,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 </header>
 
 <main>
+
 <section class="hero" id="inicio">
 <div class="tag">Jogos • Comunidade • Música</div>
 <h1 id="heroTitle">ZOCH <span>DEEP</span></h1>
@@ -120,9 +205,29 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 <div id="socialLinks"></div>
 </div>
 </section>
+
 </main>
 
 <footer id="footerText">© 2026 ZOCH DEEP — Jogos, oportunidades e música.</footer>
+
+<!-- JANELA ZOCH AI -->
+<button id="zoch-ai-button" type="button">🤖 Conversar com ZOCH AI</button>
+
+<div id="zoch-chat">
+<header>
+<h3>🤖 ZOCH AI</h3>
+<button id="zoch-close" type="button">×</button>
+</header>
+<div id="zoch-messages">
+<div class="zoch-message zoch-bot">
+Olá! Sou o ZOCH AI. Estou a ser configurado. Em breve poderei responder às tuas perguntas!
+</div>
+</div>
+<form id="zoch-form">
+<input id="zoch-question" type="text" placeholder="Escreve uma mensagem..." autocomplete="off" required>
+<button type="submit">Enviar</button>
+</form>
+</div>
 
 <script>
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
@@ -353,6 +458,44 @@ async function start(){
   await Promise.all([loadSiteContent(),loadGames(),loadSiteItems()]);
 }
 start();
+
+/* CONTROLOS DA JANELA ZOCH AI */
+const aiButton=document.getElementById("zoch-ai-button");
+const aiChat=document.getElementById("zoch-chat");
+const aiClose=document.getElementById("zoch-close");
+const aiForm=document.getElementById("zoch-form");
+const aiQuestion=document.getElementById("zoch-question");
+const aiMessages=document.getElementById("zoch-messages");
+
+aiButton.addEventListener("click",()=>{
+  aiChat.style.display="block";
+  aiButton.style.display="none";
+});
+
+aiClose.addEventListener("click",()=>{
+  aiChat.style.display="none";
+  aiButton.style.display="block";
+});
+
+aiForm.addEventListener("submit",(event)=>{
+  event.preventDefault();
+  const question=aiQuestion.value.trim();
+  if(!question)return;
+
+  const userMessage=document.createElement("div");
+  userMessage.className="zoch-message zoch-user";
+  userMessage.textContent=question;
+  aiMessages.append(userMessage);
+
+  const botMessage=document.createElement("div");
+  botMessage.className="zoch-message zoch-bot";
+  botMessage.textContent="Obrigado pela tua mensagem! A inteligência artificial ZOCH AI ainda está a ser ligada. Volta em breve.";
+  aiMessages.append(botMessage);
+
+  aiQuestion.value="";
+  aiMessages.scrollTop=aiMessages.scrollHeight;
+});
 </script>
+
 </body>
 </html>
