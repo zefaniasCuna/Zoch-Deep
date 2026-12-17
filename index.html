@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -49,6 +48,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 <a href="#jogos">Jogos</a>
 <a href="#oportunidades">Oportunidades</a>
 <a href="#musica">Música</a>
+<a href="#publicidade">Publicidade</a>
 <a href="#sobre">Sobre</a>
 <a href="#contacto">Contacto</a>
 <a href="admin.html">Administração</a>
@@ -74,12 +74,8 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 <input id="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo">
 <select id="category">
 <option value="">Todas as categorias</option>
-<option>Corridas</option>
-<option>Futebol</option>
-<option>Caminhões</option>
-<option>Aventura</option>
-<option>Estratégia</option>
-<option>Outros</option>
+<option>Corridas</option><option>Futebol</option><option>Caminhões</option>
+<option>Aventura</option><option>Estratégia</option><option>Outros</option>
 </select>
 </div>
 <div class="grid" id="games"></div>
@@ -91,20 +87,24 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 <section id="oportunidades">
 <h2 class="heading">Torneios e oportunidades</h2>
 <p class="muted">Espaço para divulgar torneios, competições, eventos e oportunidades legítimas para jogadores.</p>
-<div class="grid">
-<article class="card"><h3>🏆 Torneios</h3><p>Datas, regras, organizadores e instruções de inscrição serão publicados quando confirmados.</p><span class="pill">A anunciar</span></article>
-<article class="card"><h3>🎁 Prémios</h3><p>Informações sobre prémios e respetivas condições, sem promessas de ganhos garantidos.</p><span class="pill">A anunciar</span></article>
-<article class="card"><h3>🎮 Jogos gratuitos</h3><p>Descobre jogos gratuitos e as plataformas oficiais onde estão disponíveis.</p><span class="pill">Em atualização</span></article>
+<div class="grid" id="opportunities">
+<article class="card"><h3>🏆 Torneios</h3><p>Informações serão publicadas aqui.</p></article>
 </div>
 </section>
 
 <section id="musica">
 <h2 class="heading">Música Zoch Deep</h2>
-<p class="muted">Em breve: instrumentais, lançamentos, vídeos e projetos musicais.</p>
-<div class="grid">
-<article class="card"><h3>♫ Instrumentais</h3><p>Adiciona os teus beats e respetivos links de audição.</p></article>
-<article class="card"><h3>♫ Lançamentos</h3><p>Partilha as tuas músicas e novidades.</p></article>
-<article class="card"><h3>♫ Vídeos</h3><p>Apresenta videoclipes e conteúdos.</p></article>
+<p class="muted">Instrumentais, lançamentos, vídeos e projetos musicais.</p>
+<div class="grid" id="musicItems">
+<article class="card"><h3>♫ Música</h3><p>Novos conteúdos serão publicados aqui.</p></article>
+</div>
+</section>
+
+<section id="publicidade">
+<h2 class="heading">Publicidade</h2>
+<p class="muted">Divulgação e anúncios publicados na plataforma.</p>
+<div class="grid" id="advertisements">
+<article class="card"><h3>Publicidade</h3><p>Não há anúncios publicados neste momento.</p></article>
 </div>
 </section>
 
@@ -125,21 +125,20 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 <footer id="footerText">© 2026 ZOCH DEEP — Jogos, oportunidades e música.</footer>
 
 <script>
-const SUPABASE_URL = "https://hdsyvikdprmdejxfdgev.supabase.co";
-const SUPABASE_KEY = "sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let allGames = [];
+const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
+const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let allGames=[];
 
 function safeLink(value){
   try{
-    const url = new URL(value);
-    return ["https:","http:"].includes(url.protocol) ? url.href : "";
+    const url=new URL(value);
+    return ["https:","http:"].includes(url.protocol)?url.href:"";
   }catch(e){return "";}
 }
 
 function placeholder(){
-  return "data:image/svg+xml," + encodeURIComponent(
+  return "data:image/svg+xml,"+encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="250"><rect width="100%" height="100%" fill="#202b42"/><text x="50%" y="54%" text-anchor="middle" fill="#22d3ee" font-size="28">ZOCH DEEP</text></svg>'
   );
 }
@@ -148,10 +147,9 @@ function renderGames(){
   const q=document.getElementById("search").value.toLowerCase();
   const c=document.getElementById("category").value;
   const list=allGames.filter(g=>
-    (g.title+" "+(g.description||"")).toLowerCase().includes(q) &&
-    (!c || g.category===c)
+    (g.title+" "+(g.description||"")).toLowerCase().includes(q)&&
+    (!c||g.category===c)
   );
-
   const root=document.getElementById("games");
   root.replaceChildren();
   document.getElementById("empty").hidden=!!list.length;
@@ -159,23 +157,18 @@ function renderGames(){
   list.forEach(g=>{
     const el=document.createElement("article");
     el.className="card";
-
     const img=document.createElement("img");
     img.className="cover";
     img.alt="Capa de "+g.title;
     img.src=safeLink(g.image_url)||placeholder();
     img.onerror=()=>{img.src=placeholder();};
-
     const h=document.createElement("h3");
     h.textContent=g.title;
-
     const p=document.createElement("p");
     p.textContent=g.description||"Sem descrição.";
-
     const tag=document.createElement("span");
     tag.className="pill";
     tag.textContent=g.category||"Outros";
-
     el.append(img,h,p,tag);
 
     const link=safeLink(g.download_url)||safeLink(g.game_url);
@@ -188,61 +181,126 @@ function renderGames(){
       a.textContent="Abrir download";
       el.append(document.createElement("br"),a);
     }
-
     root.append(el);
   });
 }
 
 async function loadGames(){
   document.getElementById("loading").hidden=false;
-
-  const {data,error}=await db
-    .from("games")
+  const {data,error}=await db.from("games")
     .select("id,title,description,category,image_url,game_url,download_url,status")
     .eq("status","published")
     .order("created_at",{ascending:false});
-
   document.getElementById("loading").hidden=true;
-
   if(error){
     document.getElementById("loading").hidden=false;
-    document.getElementById("loading").textContent="Não foi possível carregar os jogos. Tenta novamente mais tarde.";
+    document.getElementById("loading").textContent="Não foi possível carregar os jogos.";
     console.error(error);
     return;
   }
-
   allGames=data||[];
   renderGames();
 }
 
+function createItemCard(item){
+  const card=document.createElement("article");
+  card.className="card";
+
+  if(item.image_url){
+    const image=document.createElement("img");
+    image.className="cover";
+    image.alt=item.title||"Imagem";
+    image.src=safeLink(item.image_url)||placeholder();
+    image.onerror=()=>{image.src=placeholder();};
+    card.append(image);
+  }
+
+  const title=document.createElement("h3");
+  title.textContent=item.title||"Sem título";
+  card.append(title);
+
+  if(item.description){
+    const desc=document.createElement("p");
+    desc.textContent=item.description;
+    card.append(desc);
+  }
+
+  if(item.content){
+    const content=document.createElement("p");
+    content.textContent=item.content;
+    card.append(content);
+  }
+
+  const link=safeLink(item.link_url);
+  if(link){
+    const button=document.createElement("a");
+    button.className="btn";
+    button.href=link;
+    button.target="_blank";
+    button.rel="noopener noreferrer";
+    button.textContent="Ver conteúdo";
+    card.append(button);
+  }
+
+  return card;
+}
+
+async function loadSiteItems(){
+  const {data,error}=await db.from("site_items")
+    .select("id,type,title,description,image_url,link_url,content,status,sort_order")
+    .eq("status","published")
+    .order("sort_order",{ascending:true})
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error("Erro ao carregar conteúdos:",error);
+    return;
+  }
+
+  const groups={
+    opportunity:document.getElementById("opportunities"),
+    music:document.getElementById("musicItems"),
+    advertisement:document.getElementById("advertisements")
+  };
+
+  Object.values(groups).forEach(box=>box.replaceChildren());
+
+  (data||[]).forEach(item=>{
+    const box=groups[item.type];
+    if(box) box.append(createItemCard(item));
+  });
+
+  Object.entries(groups).forEach(([type,box])=>{
+    if(!box.children.length){
+      const message=document.createElement("p");
+      message.className="muted";
+      message.textContent="Ainda não há conteúdos publicados nesta secção.";
+      box.append(message);
+    }
+  });
+}
+
 async function loadSiteContent(){
-  const {data,error}=await db
-    .from("site_content")
-    .select("*")
-    .eq("id",1)
-    .maybeSingle();
+  const {data,error}=await db.from("site_content")
+    .select("*").eq("id",1).maybeSingle();
 
   if(error){
     console.error("Erro ao carregar conteúdo:",error);
     return;
   }
-
   if(!data)return;
 
   if(data.site_title){
     document.title=data.site_title+" | Jogos & Música";
     document.getElementById("heroTitle").textContent=data.site_title;
   }
-
   if(data.site_description){
     document.querySelector('meta[name="description"]').content=data.site_description;
     document.getElementById("heroDescription").textContent=data.site_description;
   }
-
   if(data.welcome_text){
     document.querySelector(".hero .tag").textContent=data.welcome_text;
   }
-
   if(data.about_text){
     document.getElementById("aboutText").textContent=data.about_text;
   }
@@ -256,7 +314,6 @@ async function loadSiteContent(){
     email.textContent="Email: "+data.contact_email;
     box.append(email);
   }
-
   if(data.whatsapp){
     const phone=data.whatsapp.replace(/\D/g,"");
     if(phone){
@@ -268,7 +325,6 @@ async function loadSiteContent(){
       box.append(" • ",wa);
     }
   }
-
   if(data.facebook){
     const a=document.createElement("a");
     a.href=safeLink(data.facebook)||"#";
@@ -277,7 +333,6 @@ async function loadSiteContent(){
     a.textContent="Facebook";
     box.append(" • ",a);
   }
-
   if(data.tiktok){
     const a=document.createElement("a");
     a.href=safeLink(data.tiktok)||"#";
@@ -286,7 +341,6 @@ async function loadSiteContent(){
     a.textContent="TikTok";
     box.append(" • ",a);
   }
-
   if(data.footer_text){
     document.getElementById("footerText").textContent=data.footer_text;
   }
@@ -296,7 +350,7 @@ document.getElementById("search").addEventListener("input",renderGames);
 document.getElementById("category").addEventListener("change",renderGames);
 
 async function start(){
-  await Promise.all([loadSiteContent(),loadGames()]);
+  await Promise.all([loadSiteContent(),loadGames(),loadSiteItems()]);
 }
 start();
 </script>
