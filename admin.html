@@ -198,8 +198,6 @@ nav button{flex:1;min-width:110px}
 
 // CONFIGURAÇÃO SUPABASE
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
-
-// Mantém a tua chave pública atual.
 const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
 
 const db=window.supabase.createClient(
@@ -262,6 +260,7 @@ $("panel").style.display="none";
 $("login").style.display="block";
 }
 
+// VERIFICAR SESSÃO E ID DO ADMINISTRADOR
 async function checkSession(){
 const {data,error}=await db.auth.getSession();
 
@@ -273,6 +272,14 @@ return;
 if(data.session){
 $("login").style.display="none";
 $("panel").style.display="block";
+
+const {data:userData,error:userError}=await db.auth.getUser();
+
+if(userError){
+message("Erro ao verificar administrador: "+userError.message);
+}else if(userData.user){
+message("Sessão ativa. ID do administrador: "+userData.user.id);
+}
 
 await loadSite();
 await loadGames();
@@ -522,7 +529,7 @@ showSection("gamesSection");
 window.scrollTo(0,0);
 }
 
-// ELIMINAR JOGO - CORRIGIDO
+// ELIMINAR JOGO
 async function deleteGame(id){
 
 if(!confirm("Queres apagar este jogo?"))return;
@@ -540,9 +547,7 @@ return;
 }
 
 if(!data || data.length===0){
-message(
-"O jogo não foi eliminado. Verifica as permissões DELETE da tabela games no Supabase."
-);
+message("O jogo não foi eliminado. Verifica as permissões DELETE da tabela games no Supabase.");
 return;
 }
 
