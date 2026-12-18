@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administração | ZOCH DEEP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10121c;color:#fff;font-family:Arial,sans-serif}
@@ -21,20 +20,21 @@ label{font-size:14px;color:#cbd5e1}
 button{border:0;border-radius:8px;padding:12px 16px;margin:4px;background:#16bce8;color:#06121b;font-weight:bold;cursor:pointer}
 .secondary{background:#343c55;color:white}
 .danger{background:#d94b65;color:white}
+.success{background:#258b61;color:white}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
 nav button{flex:1;min-width:110px}
 .section{display:none}
 .section.active{display:block}
 #panel{display:none}
 #login{max-width:430px;margin:30px auto}
-.item{background:#111827;border:1px solid #303951;border-radius:10px;padding:13px;margin:10px 0}
+.item{background:#111827;border:1px solid #303951;border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
 .item img{width:100%;max-width:180px;border-radius:8px;display:block;margin:8px 0}
 .preview{max-width:220px;max-height:160px;display:none;border-radius:9px;margin:8px 0}
 .small{font-size:13px;color:#aab3c7}
 #message{color:#7ce6a3;padding:10px;overflow-wrap:anywhere}
+.status{color:#7ce6a3;font-size:13px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -60,150 +60,185 @@ nav button{flex:1;min-width:110px}
 <button onclick="showSection('homeSection')">Página inicial</button>
 <button onclick="showSection('gamesSection')">Jogos</button>
 <button onclick="showSection('itemsSection')">Outros conteúdos</button>
+<button onclick="showSection('newsSection')">ZOCH DEEP NEWS</button>
 <button class="secondary" onclick="logout()">Sair</button>
 </nav>
 
 <div id="message"></div>
 
+<!-- PÁGINA INICIAL -->
 <section id="homeSection" class="section active">
 <div class="card">
 <h2>Gestão da página inicial</h2>
-
 <label>Nome do site</label>
 <input id="site_title">
-
 <label>Descrição</label>
 <textarea id="site_description"></textarea>
-
 <label>Mensagem de boas-vindas</label>
 <textarea id="welcome_text"></textarea>
-
 <label>Sobre o site</label>
 <textarea id="about_text"></textarea>
-
 <label>Email de contacto</label>
 <input id="contact_email">
-
 <label>WhatsApp</label>
 <input id="whatsapp">
-
 <label>Facebook</label>
 <input id="facebook">
-
 <label>TikTok</label>
 <input id="tiktok">
-
 <label>Texto do rodapé</label>
 <textarea id="footer_text"></textarea>
-
 <label>Banner ou fotografia</label>
 <input id="banner_file" type="file" accept="image/*">
 <img id="bannerPreview" class="preview">
-
 <button onclick="saveSite()">Guardar página inicial</button>
 </div>
 </section>
 
+<!-- JOGOS -->
 <section id="gamesSection" class="section">
-
 <div class="card">
 <h2>Publicar e gerir jogos</h2>
 <input id="game_id" type="hidden">
-
 <label>Nome do jogo</label>
 <input id="game_title">
-
 <label>Descrição</label>
 <textarea id="game_description"></textarea>
-
 <label>Categoria</label>
 <input id="game_category">
-
 <label>Fotografia do jogo</label>
 <input id="game_file" type="file" accept="image/*">
 <img id="gamePreview" class="preview">
-
 <label>Link para jogar</label>
 <input id="game_url" placeholder="https://...">
-
 <label>Link para baixar</label>
 <input id="download_url" placeholder="https://...">
-
 <label>Estado</label>
 <select id="game_status">
 <option value="published">Publicado</option>
 <option value="draft">Rascunho</option>
 </select>
-
 <button onclick="saveGame()">Guardar jogo</button>
 <button class="secondary" onclick="clearGameForm()">Limpar</button>
 </div>
-
 <div class="card">
 <h3>Jogos cadastrados</h3>
 <div id="gamesList">A carregar...</div>
 </div>
-
 </section>
 
+<!-- OUTROS CONTEÚDOS -->
 <section id="itemsSection" class="section">
-
 <div class="card">
 <h2>Outros conteúdos</h2>
 <input id="item_id" type="hidden">
-
 <label>Tipo</label>
 <select id="itemType">
 <option value="music">Música</option>
 <option value="opportunity">Oportunidades</option>
 <option value="advertisement">Publicidade</option>
 </select>
-
 <label>Título</label>
 <input id="item_title">
-
 <label>Descrição</label>
 <textarea id="item_description"></textarea>
-
 <label>Informações adicionais</label>
 <textarea id="item_content"></textarea>
-
 <label>Fotografia</label>
 <input id="item_file" type="file" accept="image/*">
 <img id="itemPreview" class="preview">
-
 <label>Link</label>
 <input id="item_link" placeholder="https://...">
-
 <label>Estado</label>
 <select id="item_status">
 <option value="published">Publicado</option>
 <option value="draft">Rascunho</option>
 </select>
-
 <button onclick="saveItem()">Guardar conteúdo</button>
 <button class="secondary" onclick="clearItemForm()">Limpar</button>
 </div>
-
 <div class="card">
 <h3>Conteúdos cadastrados</h3>
 <div id="itemsList">A carregar...</div>
 </div>
-
 </section>
+
+<!-- ZOCH DEEP NEWS -->
+<section id="newsSection" class="section">
+<div class="card">
+<h2>ZOCH DEEP NEWS</h2>
+<p class="small">Centro de notícias, lançamentos, publicidade e oportunidades.</p>
+
+<input id="news_id" type="hidden">
+
+<label>Título da notícia</label>
+<input id="news_title" placeholder="Ex.: Novo jogo anunciado">
+
+<label>Categoria</label>
+<select id="news_category">
+<option value="gaming">Jogos</option>
+<option value="launch">Lançamentos e pré-lançamentos</option>
+<option value="update">Atualizações de jogos</option>
+<option value="advertising">Publicidade e parcerias</option>
+<option value="opportunity">Oportunidades</option>
+<option value="education">Formação e bolsas</option>
+<option value="competition">Concursos e competições</option>
+<option value="event">Eventos</option>
+<option value="other">Outras notícias</option>
+</select>
+
+<label>Descrição</label>
+<textarea id="news_description" placeholder="Escreve um resumo da notícia..."></textarea>
+
+<label>Fonte da informação</label>
+<input id="news_source" placeholder="Ex.: Site oficial do jogo">
+
+<label>Link da fonte</label>
+<input id="news_url" type="url" placeholder="https://...">
+
+<label>Data da notícia</label>
+<input id="news_date" type="datetime-local">
+
+<label>Estado</label>
+<select id="news_status">
+<option value="draft">Rascunho - não publicado</option>
+<option value="published">Publicado</option>
+<option value="archived">Arquivado</option>
+</select>
+
+<button onclick="saveNews()">Guardar notícia</button>
+<button class="secondary" onclick="clearNewsForm()">Limpar formulário</button>
+</div>
+
+<div class="card">
+<h3>Notícias cadastradas</h3>
+<button onclick="loadNews()">Atualizar lista</button>
+<div id="newsList">A carregar...</div>
+</div>
+
+<div class="card">
+<h3>Como funciona o NEWS?</h3>
+<p class="small">
+Nesta versão podes registar notícias manualmente.
+Os rascunhos ficam privados. Só as notícias aprovadas e publicadas
+ficam disponíveis para consulta pública, desde que a página pública
+tenha a respetiva secção.
+</p>
+<p class="small">
+A pesquisa automática diária será ligada numa próxima etapa.
+</p>
+</div>
+</section>
+
 </div>
 </main>
 
 <script>
-
 // CONFIGURAÇÃO SUPABASE
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
 const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
 
-const db=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let gameImageUrl="";
 let itemImageUrl="";
@@ -217,24 +252,20 @@ $("message").textContent=text;
 
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
 }[c]));
 }
 
 // NAVEGAÇÃO
 function showSection(id){
-document.querySelectorAll(".section")
-.forEach(s=>s.classList.remove("active"));
-
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
 $(id).classList.add("active");
 
 if(id==="homeSection")loadSite();
 if(id==="gamesSection")loadGames();
 if(id==="itemsSection")loadItems();
+if(id==="newsSection")loadNews();
 }
 
 // LOGIN
@@ -250,7 +281,6 @@ if(error){
 $("loginMessage").textContent="Erro: "+error.message;
 return;
 }
-
 await checkSession();
 }
 
@@ -260,7 +290,7 @@ $("panel").style.display="none";
 $("login").style.display="block";
 }
 
-// VERIFICAR SESSÃO E ID DO ADMINISTRADOR
+// SESSÃO
 async function checkSession(){
 const {data,error}=await db.auth.getSession();
 
@@ -278,13 +308,13 @@ const {data:userData,error:userError}=await db.auth.getUser();
 if(userError){
 message("Erro ao verificar administrador: "+userError.message);
 }else if(userData.user){
-message("Sessão ativa. ID do administrador: "+userData.user.id);
+message("Sessão ativa.");
 }
 
 await loadSite();
 await loadGames();
 await loadItems();
-
+await loadNews();
 }else{
 $("login").style.display="block";
 $("panel").style.display="none";
@@ -298,25 +328,17 @@ if(!file)return null;
 if(!file.type.startsWith("image/")){
 throw new Error("Escolhe uma imagem.");
 }
-
 if(file.size>5*1024*1024){
 throw new Error("A imagem deve ter menos de 5 MB.");
 }
 
-const path=Date.now()+"_"+Math.random()
-.toString(36).slice(2)+"_"+
+const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+
 file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 
-const {error}=await db.storage
-.from("games-images")
-.upload(path,file);
-
+const {error}=await db.storage.from("games-images").upload(path,file);
 if(error)throw error;
 
-const {data}=db.storage
-.from("games-images")
-.getPublicUrl(path);
-
+const {data}=db.storage.from("games-images").getPublicUrl(path);
 return data.publicUrl;
 }
 
@@ -324,7 +346,6 @@ function setupPreview(inputId,previewId){
 $(inputId).addEventListener("change",e=>{
 const file=e.target.files[0];
 if(!file)return;
-
 $(previewId).src=URL.createObjectURL(file);
 $(previewId).style.display="block";
 });
@@ -337,30 +358,18 @@ setupPreview("item_file","itemPreview");
 // PÁGINA INICIAL
 async function loadSite(){
 const {data,error}=await db.from("site_content")
-.select("*")
-.eq("id",1)
-.maybeSingle();
+.select("*").eq("id",1).maybeSingle();
 
 if(error){
 message("Erro ao carregar página: "+error.message);
 return;
 }
-
 if(!data)return;
 
 [
-"site_title",
-"site_description",
-"welcome_text",
-"about_text",
-"contact_email",
-"whatsapp",
-"facebook",
-"tiktok",
-"footer_text"
-].forEach(id=>{
-$(id).value=data[id]||"";
-});
+"site_title","site_description","welcome_text","about_text",
+"contact_email","whatsapp","facebook","tiktok","footer_text"
+].forEach(id=>$(id).value=data[id]||"");
 
 bannerImageUrl=data.banner_image||"";
 
@@ -374,11 +383,8 @@ $("bannerPreview").style.display="none";
 
 async function saveSite(){
 try{
-
 if($("banner_file").files[0]){
-bannerImageUrl=await uploadImage(
-$("banner_file").files[0]
-);
+bannerImageUrl=await uploadImage($("banner_file").files[0]);
 }
 
 const payload={
@@ -395,15 +401,11 @@ banner_image:bannerImageUrl,
 updated_at:new Date().toISOString()
 };
 
-const {error}=await db.from("site_content")
-.update(payload)
-.eq("id",1);
-
+const {error}=await db.from("site_content").update(payload).eq("id",1);
 if(error)throw error;
 
 $("banner_file").value="";
 message("Página inicial guardada!");
-
 }catch(e){
 message("Erro: "+e.message);
 }
@@ -414,8 +416,7 @@ async function loadGames(){
 $("gamesList").textContent="A carregar...";
 
 const {data,error}=await db.from("games")
-.select("*")
-.order("created_at",{ascending:false});
+.select("*").order("created_at",{ascending:false});
 
 if(error){
 $("gamesList").textContent="Erro: "+error.message;
@@ -432,31 +433,21 @@ return;
 data.forEach(g=>{
 const div=document.createElement("div");
 div.className="item";
-
 div.innerHTML=`
 <strong>${escapeHTML(g.title)}</strong>
 <p>${escapeHTML(g.description||"")}</p>
 ${g.image_url?`<img src="${escapeHTML(g.image_url)}" alt="Capa">`:""}
-<p class="small">
-Categoria: ${escapeHTML(g.category||"")} |
-Estado: ${escapeHTML(g.status)}
-</p>
-<button onclick="editGame('${g.id}')">Editar</button>
-<button class="danger" onclick="deleteGame('${g.id}')">Apagar</button>
-`;
-
+<p class="small">Categoria: ${escapeHTML(g.category||"")} | Estado: ${escapeHTML(g.status)}</p>
+<button onclick="editGame('${escapeHTML(g.id)}')">Editar</button>
+<button class="danger" onclick="deleteGame('${escapeHTML(g.id)}')">Apagar</button>`;
 $("gamesList").appendChild(div);
 });
 }
 
-// GUARDAR JOGO
 async function saveGame(){
 try{
-
 if($("game_file").files[0]){
-gameImageUrl=await uploadImage(
-$("game_file").files[0]
-);
+gameImageUrl=await uploadImage($("game_file").files[0]);
 }
 
 const payload={
@@ -475,38 +466,24 @@ return;
 }
 
 let result;
-
 if($("game_id").value){
-result=await db.from("games")
-.update(payload)
-.eq("id",$("game_id").value);
+result=await db.from("games").update(payload).eq("id",$("game_id").value);
 }else{
 result=await db.from("games").insert(payload);
 }
 
 if(result.error)throw result.error;
-
 message("Jogo guardado com sucesso!");
-
 clearGameForm();
 await loadGames();
-
 }catch(e){
 message("Erro ao guardar jogo: "+e.message);
 }
 }
 
-// EDITAR JOGO
 async function editGame(id){
-const {data,error}=await db.from("games")
-.select("*")
-.eq("id",id)
-.single();
-
-if(error){
-message(error.message);
-return;
-}
+const {data,error}=await db.from("games").select("*").eq("id",id).single();
+if(error){message(error.message);return;}
 
 $("game_id").value=data.id;
 $("game_title").value=data.title||"";
@@ -515,7 +492,6 @@ $("game_category").value=data.category||"";
 $("game_url").value=data.game_url||"";
 $("download_url").value=data.download_url||"";
 $("game_status").value=data.status||"published";
-
 gameImageUrl=data.image_url||"";
 
 if(gameImageUrl){
@@ -529,34 +505,21 @@ showSection("gamesSection");
 window.scrollTo(0,0);
 }
 
-// ELIMINAR JOGO
 async function deleteGame(id){
-
 if(!confirm("Queres apagar este jogo?"))return;
-
 message("A eliminar jogo...");
 
-const {data,error}=await db.from("games")
-.delete()
-.eq("id",id)
-.select("id");
+const {data,error}=await db.from("games").delete().eq("id",id).select("id");
 
-if(error){
-message("Erro ao apagar: "+error.message);
+if(error){message("Erro ao apagar: "+error.message);return;}
+if(!data||!data.length){
+message("O jogo não foi eliminado. Verifica as permissões DELETE.");
 return;
 }
-
-if(!data || data.length===0){
-message("O jogo não foi eliminado. Verifica as permissões DELETE da tabela games no Supabase.");
-return;
-}
-
 message("Jogo eliminado com sucesso!");
-
 await loadGames();
 }
 
-// LIMPAR FORMULÁRIO DE JOGO
 function clearGameForm(){
 $("game_id").value="";
 $("game_title").value="";
@@ -567,7 +530,6 @@ $("download_url").value="";
 $("game_status").value="published";
 $("game_file").value="";
 $("gamePreview").style.display="none";
-
 gameImageUrl="";
 }
 
@@ -576,8 +538,7 @@ async function loadItems(){
 $("itemsList").textContent="A carregar...";
 
 const {data,error}=await db.from("site_items")
-.select("*")
-.order("created_at",{ascending:false});
+.select("*").order("created_at",{ascending:false});
 
 if(error){
 $("itemsList").textContent="Erro: "+error.message;
@@ -585,7 +546,6 @@ return;
 }
 
 $("itemsList").innerHTML="";
-
 if(!data||!data.length){
 $("itemsList").textContent="Ainda não existem conteúdos.";
 return;
@@ -595,9 +555,8 @@ data.forEach(item=>{
 const div=document.createElement("div");
 div.className="item";
 
-let typeName={
-music:"Música",
-opportunity:"Oportunidades",
+const typeName={
+music:"Música",opportunity:"Oportunidades",
 advertisement:"Publicidade"
 }[item.type]||item.type;
 
@@ -605,26 +564,17 @@ div.innerHTML=`
 <strong>${escapeHTML(item.title)}</strong>
 <p>${escapeHTML(item.description||"")}</p>
 ${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="Imagem">`:""}
-<p class="small">
-Tipo: ${escapeHTML(typeName)} |
-Estado: ${escapeHTML(item.status)}
-</p>
-<button onclick="editItem('${item.id}')">Editar</button>
-<button class="danger" onclick="deleteItem('${item.id}')">Apagar</button>
-`;
-
+<p class="small">Tipo: ${escapeHTML(typeName)} | Estado: ${escapeHTML(item.status)}</p>
+<button onclick="editItem('${escapeHTML(item.id)}')">Editar</button>
+<button class="danger" onclick="deleteItem('${escapeHTML(item.id)}')">Apagar</button>`;
 $("itemsList").appendChild(div);
 });
 }
 
-// GUARDAR CONTEÚDO
 async function saveItem(){
 try{
-
 if($("item_file").files[0]){
-itemImageUrl=await uploadImage(
-$("item_file").files[0]
-);
+itemImageUrl=await uploadImage($("item_file").files[0]);
 }
 
 const payload={
@@ -637,44 +587,27 @@ link_url:$("item_link").value,
 status:$("item_status").value
 };
 
-if(!payload.title){
-message("Escreve o título.");
-return;
-}
+if(!payload.title){message("Escreve o título.");return;}
 
 let result;
-
 if($("item_id").value){
-result=await db.from("site_items")
-.update(payload)
-.eq("id",$("item_id").value);
+result=await db.from("site_items").update(payload).eq("id",$("item_id").value);
 }else{
 result=await db.from("site_items").insert(payload);
 }
 
 if(result.error)throw result.error;
-
 message("Conteúdo guardado com sucesso!");
-
 clearItemForm();
 await loadItems();
-
 }catch(e){
 message("Erro ao guardar conteúdo: "+e.message);
 }
 }
 
-// EDITAR CONTEÚDO
 async function editItem(id){
-const {data,error}=await db.from("site_items")
-.select("*")
-.eq("id",id)
-.single();
-
-if(error){
-message(error.message);
-return;
-}
+const {data,error}=await db.from("site_items").select("*").eq("id",id).single();
+if(error){message(error.message);return;}
 
 $("item_id").value=data.id;
 $("itemType").value=data.type||"music";
@@ -683,7 +616,6 @@ $("item_description").value=data.description||"";
 $("item_content").value=data.content||"";
 $("item_link").value=data.link_url||"";
 $("item_status").value=data.status||"published";
-
 itemImageUrl=data.image_url||"";
 
 if(itemImageUrl){
@@ -697,24 +629,16 @@ showSection("itemsSection");
 window.scrollTo(0,0);
 }
 
-// ELIMINAR OUTROS CONTEÚDOS
 async function deleteItem(id){
 if(!confirm("Queres apagar este conteúdo?"))return;
 
-const {error}=await db.from("site_items")
-.delete()
-.eq("id",id);
-
-if(error){
-message("Erro: "+error.message);
-return;
-}
+const {error}=await db.from("site_items").delete().eq("id",id);
+if(error){message("Erro: "+error.message);return;}
 
 message("Conteúdo apagado.");
 await loadItems();
 }
 
-// LIMPAR FORMULÁRIO DE CONTEÚDO
 function clearItemForm(){
 $("item_id").value="";
 $("itemType").value="music";
@@ -725,11 +649,194 @@ $("item_link").value="";
 $("item_status").value="published";
 $("item_file").value="";
 $("itemPreview").style.display="none";
-
 itemImageUrl="";
 }
 
-// SESSÃO
+// ZOCH DEEP NEWS
+function clearNewsForm(){
+$("news_id").value="";
+$("news_title").value="";
+$("news_category").value="gaming";
+$("news_description").value="";
+$("news_source").value="";
+$("news_url").value="";
+$("news_date").value="";
+$("news_status").value="draft";
+}
+
+async function saveNews(){
+try{
+const title=$("news_title").value.trim();
+const url=$("news_url").value.trim();
+
+if(!title){
+message("Escreve o título da notícia.");
+return;
+}
+
+if(url){
+try{
+const parsed=new URL(url);
+if(!["http:","https:"].includes(parsed.protocol)){
+throw new Error();
+}
+}catch(e){
+message("O link da fonte não é válido.");
+return;
+}
+}
+
+const payload={
+title:title,
+category:$("news_category").value,
+description:$("news_description").value.trim(),
+source_name:$("news_source").value.trim(),
+source_url:url||null,
+published_at:$("news_date").value
+?new Date($("news_date").value).toISOString():null,
+status:$("news_status").value,
+updated_at:new Date().toISOString()
+};
+
+let result;
+if($("news_id").value){
+result=await db.from("news_items")
+.update(payload).eq("id",$("news_id").value);
+}else{
+result=await db.from("news_items").insert(payload);
+}
+
+if(result.error)throw result.error;
+
+message("Notícia guardada com sucesso!");
+clearNewsForm();
+await loadNews();
+
+}catch(e){
+message("Erro ao guardar notícia: "+e.message);
+}
+}
+
+async function loadNews(){
+$("newsList").textContent="A carregar notícias...";
+
+const {data,error}=await db.from("news_items")
+.select("*").order("created_at",{ascending:false});
+
+if(error){
+$("newsList").textContent="Erro ao carregar notícias: "+error.message;
+return;
+}
+
+$("newsList").innerHTML="";
+
+if(!data||!data.length){
+$("newsList").textContent="Ainda não existem notícias.";
+return;
+}
+
+const categories={
+gaming:"Jogos",
+launch:"Lançamentos",
+update:"Atualizações",
+advertising:"Publicidade e parcerias",
+opportunity:"Oportunidades",
+education:"Formação e bolsas",
+competition:"Concursos e competições",
+event:"Eventos",
+other:"Outras notícias"
+};
+
+data.forEach(n=>{
+const div=document.createElement("div");
+div.className="item";
+
+const statusName={
+draft:"Rascunho",
+published:"Publicado",
+archived:"Arquivado"
+}[n.status]||n.status;
+
+const date=n.published_at
+?new Date(n.published_at).toLocaleString("pt-PT")
+:"Sem data indicada";
+
+div.innerHTML=`
+<strong>${escapeHTML(n.title)}</strong>
+<p>${escapeHTML(n.description||"")}</p>
+<p class="small">
+Categoria: ${escapeHTML(categories[n.category]||n.category)}
+<br>Fonte: ${escapeHTML(n.source_name||"Não indicada")}
+<br>Data: ${escapeHTML(date)}
+<br>Estado: <span class="status">${escapeHTML(statusName)}</span>
+</p>
+${n.source_url?`<p><a href="${escapeHTML(n.source_url)}" target="_blank" rel="noopener noreferrer" style="color:#49d9ff">Abrir fonte</a></p>`:""}
+<button onclick="editNews('${escapeHTML(n.id)}')">Editar</button>
+${n.status!=="published"
+?`<button class="success" onclick="changeNewsStatus('${escapeHTML(n.id)}','published')">Aprovar e publicar</button>`
+:`<button class="secondary" onclick="changeNewsStatus('${escapeHTML(n.id)}','draft')">Voltar a rascunho</button>`}
+<button class="danger" onclick="deleteNews('${escapeHTML(n.id)}')">Apagar</button>
+`;
+$("newsList").appendChild(div);
+});
+}
+
+async function editNews(id){
+const {data,error}=await db.from("news_items")
+.select("*").eq("id",id).single();
+
+if(error){message("Erro: "+error.message);return;}
+
+$("news_id").value=data.id;
+$("news_title").value=data.title||"";
+$("news_category").value=data.category||"gaming";
+$("news_description").value=data.description||"";
+$("news_source").value=data.source_name||"";
+$("news_url").value=data.source_url||"";
+$("news_status").value=data.status||"draft";
+
+if(data.published_at){
+const d=new Date(data.published_at);
+$("news_date").value=new Date(
+d.getTime()-d.getTimezoneOffset()*60000
+).toISOString().slice(0,16);
+}else{
+$("news_date").value="";
+}
+
+showSection("newsSection");
+window.scrollTo(0,0);
+}
+
+async function changeNewsStatus(id,status){
+const {error}=await db.from("news_items")
+.update({status:status,updated_at:new Date().toISOString()})
+.eq("id",id);
+
+if(error){
+message("Erro ao atualizar estado: "+error.message);
+return;
+}
+
+message(status==="published"?"Notícia aprovada e publicada!":"Notícia voltou a rascunho.");
+await loadNews();
+}
+
+async function deleteNews(id){
+if(!confirm("Queres apagar esta notícia definitivamente?"))return;
+
+const {error}=await db.from("news_items").delete().eq("id",id);
+
+if(error){
+message("Erro ao apagar notícia: "+error.message);
+return;
+}
+
+message("Notícia apagada.");
+await loadNews();
+}
+
+// ESTADO DA SESSÃO
 db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 $("panel").style.display="none";
@@ -738,7 +845,6 @@ $("login").style.display="block";
 });
 
 checkSession();
-
 </script>
 </body>
 </html>
