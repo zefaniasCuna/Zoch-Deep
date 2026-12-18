@@ -35,6 +35,24 @@ display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap
 .logo{font-weight:900;letter-spacing:2px;font-size:21px}
 .logo span,h1 span{color:var(--cyan)}
 .links{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+
+/* BANNER */
+.banner-area{
+display:none;
+max-width:1100px;
+margin:22px auto 0;
+padding:0 20px
+}
+.banner-area img{
+display:block;
+width:100%;
+max-height:360px;
+object-fit:cover;
+border-radius:16px;
+border:1px solid var(--line);
+background:#121a2b
+}
+
 .hero,main section{max-width:1100px;margin:auto;padding-left:20px;padding-right:20px}
 .hero{padding-top:76px;padding-bottom:65px}
 .tag{color:var(--cyan);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:bold}
@@ -71,6 +89,8 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var
 @media(max-width:600px){
 nav{align-items:flex-start;flex-direction:column}
 h1{letter-spacing:-2px}
+.banner-area{margin-top:14px}
+.banner-area img{max-height:220px}
 }
 
 /* ZOCH AI */
@@ -133,6 +153,11 @@ border-radius:8px;padding:10px;font-weight:bold;cursor:pointer
 </div>
 </nav>
 </header>
+
+<!-- BANNER AUTOMÁTICO -->
+<div class="banner-area" id="bannerArea">
+<img id="siteBanner" alt="Banner ZOCH DEEP">
+</div>
 
 <main>
 <section class="hero" id="inicio">
@@ -404,6 +429,21 @@ async function loadSiteContent(){
   }
   if(data.about_text){
     document.getElementById("aboutText").textContent=data.about_text;
+  }
+
+  /* MOSTRAR BANNER GUARDADO NO SUPABASE */
+  const bannerUrl=safeLink(data.banner_image);
+  const bannerArea=document.getElementById("bannerArea");
+  const bannerImage=document.getElementById("siteBanner");
+
+  if(bannerUrl){
+    bannerImage.src=bannerUrl;
+    bannerImage.onerror=()=>{
+      bannerArea.style.display="none";
+    };
+    bannerArea.style.display="block";
+  }else{
+    bannerArea.style.display="none";
   }
 
   const box=document.getElementById("socialLinks");
