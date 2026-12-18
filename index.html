@@ -44,20 +44,27 @@ margin:22px auto 0;
 padding:0 20px
 }
 .banner-area img{
-display:block;
-width:100%;
-max-height:360px;
-object-fit:cover;
-border-radius:16px;
-border:1px solid var(--line);
-background:#121a2b
+display:block;width:100%;max-height:360px;
+object-fit:cover;border-radius:16px;
+border:1px solid var(--line);background:#121a2b
 }
 
-.hero,main section{max-width:1100px;margin:auto;padding-left:20px;padding-right:20px}
+.hero,main section{
+max-width:1100px;margin:auto;
+padding-left:20px;padding-right:20px
+}
 .hero{padding-top:76px;padding-bottom:65px}
-.tag{color:var(--cyan);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:bold}
-h1{font-size:clamp(48px,10vw,84px);letter-spacing:-4px;line-height:.95;margin:16px 0}
-.hero p,.muted{color:var(--muted);line-height:1.7;max-width:680px}
+.tag{
+color:var(--cyan);font-size:12px;
+letter-spacing:3px;text-transform:uppercase;font-weight:bold
+}
+h1{
+font-size:clamp(48px,10vw,84px);
+letter-spacing:-4px;line-height:.95;margin:16px 0
+}
+.hero p,.muted{
+color:var(--muted);line-height:1.7;max-width:680px
+}
 .btn{
 display:inline-block;padding:12px 17px;border-radius:9px;
 background:linear-gradient(100deg,var(--purple),#4f46e5);
@@ -67,23 +74,45 @@ font-weight:bold;border:0;color:white;cursor:pointer
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 main section{padding-top:30px;padding-bottom:42px}
 .heading{font-size:27px;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px
+}
 .card{
 background:linear-gradient(145deg,#182238,#0e1422);
-border:1px solid var(--line);border-radius:14px;padding:17px;overflow:hidden
+border:1px solid var(--line);border-radius:14px;
+padding:17px;overflow:hidden
 }
-.cover{width:100%;height:125px;object-fit:cover;border-radius:9px;background:#202b42}
+.cover{
+width:100%;height:125px;object-fit:cover;
+border-radius:9px;background:#202b42
+}
 .card h3{margin:12px 0 7px}
 .card p{color:var(--muted);font-size:14px;line-height:1.55}
-.pill{display:inline-block;border:1px solid #526078;color:#d6e1f5;border-radius:20px;padding:4px 9px;font-size:11px;margin:3px 4px 4px 0}
+.pill{
+display:inline-block;border:1px solid #526078;
+color:#d6e1f5;border-radius:20px;padding:4px 9px;
+font-size:11px;margin:3px 4px 4px 0
+}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .controls input,.controls select{
 background:#111a2b;color:white;border:1px solid #40506a;
 padding:11px;border-radius:8px;min-width:180px
 }
-.notice{border:1px solid #695c31;background:#2b2516;border-radius:12px;padding:14px;color:#f5e6b8;font-size:13px;line-height:1.6;margin-top:18px}
-.contact{background:linear-gradient(120deg,#171b3b,#101827);border:1px solid #34365c;border-radius:16px;padding:22px}
-footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var(--muted);font-size:13px}
+.notice{
+border:1px solid #695c31;background:#2b2516;
+border-radius:12px;padding:14px;color:#f5e6b8;
+font-size:13px;line-height:1.6;margin-top:18px
+}
+.contact{
+background:linear-gradient(120deg,#171b3b,#101827);
+border:1px solid #34365c;border-radius:16px;padding:22px
+}
+footer{
+text-align:center;border-top:1px solid var(--line);
+padding:22px;color:var(--muted);font-size:13px
+}
 #socialLinks{display:flex;gap:14px;flex-wrap:wrap}
 #socialLinks a{color:var(--cyan);text-decoration:underline}
 @media(max-width:600px){
@@ -107,21 +136,26 @@ z-index:9999;background:#121a2b;border:1px solid #22d3ee;
 border-radius:16px;overflow:hidden;box-shadow:0 5px 25px #0009
 }
 #zoch-chat header{
-position:static;padding:14px;display:flex;justify-content:space-between;
-align-items:center;background:#182238
+position:static;padding:14px;display:flex;
+justify-content:space-between;align-items:center;background:#182238
 }
 #zoch-chat h3{margin:0;color:#22d3ee}
-#zoch-close{background:none;border:0;color:white;font-size:22px;cursor:pointer}
+#zoch-close{
+background:none;border:0;color:white;font-size:22px;cursor:pointer
+}
 #zoch-messages{
-height:calc(100% - 120px);overflow-y:auto;padding:13px;font-size:14px;line-height:1.6
+height:calc(100% - 120px);overflow-y:auto;
+padding:13px;font-size:14px;line-height:1.6
 }
 .zoch-message{
-padding:10px;margin:8px 0;border-radius:10px;max-width:92%;
-overflow-wrap:anywhere;white-space:pre-wrap
+padding:10px;margin:8px 0;border-radius:10px;
+max-width:92%;overflow-wrap:anywhere;white-space:pre-wrap
 }
 .zoch-bot{background:#202b42}
 .zoch-user{background:#4f46e5;margin-left:auto}
-.zoch-bot a{color:#22d3ee;text-decoration:underline;overflow-wrap:anywhere}
+.zoch-bot a{
+color:#22d3ee;text-decoration:underline;overflow-wrap:anywhere
+}
 #zoch-form{
 display:flex;gap:6px;padding:10px;border-top:1px solid #29364d
 }
@@ -154,7 +188,6 @@ border-radius:8px;padding:10px;font-weight:bold;cursor:pointer
 </nav>
 </header>
 
-<!-- BANNER AUTOMÁTICO -->
 <div class="banner-area" id="bannerArea">
 <img id="siteBanner" alt="Banner ZOCH DEEP">
 </div>
@@ -179,15 +212,20 @@ Descobre jogos para Android, acompanha torneios, oportunidades e projetos musica
 <input id="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo">
 <select id="category">
 <option value="">Todas as categorias</option>
-<option>Corridas</option><option>Futebol</option>
-<option>Caminhões</option><option>Aventura</option>
-<option>Estratégia</option><option>Outros</option>
+<option>Corridas</option>
+<option>Futebol</option>
+<option>Caminhões</option>
+<option>Aventura</option>
+<option>Estratégia</option>
+<option>Outros</option>
 </select>
 </div>
 <div class="grid" id="games"></div>
 <p class="muted" id="empty" hidden>Ainda não há jogos publicados nesta categoria.</p>
 <p class="muted" id="loading">A carregar jogos...</p>
-<div class="notice"><strong>Segurança:</strong> descarrega apenas de lojas ou páginas oficiais. Evita aplicações de origem desconhecida.</div>
+<div class="notice">
+<strong>Segurança:</strong> descarrega apenas de lojas ou páginas oficiais. Evita aplicações de origem desconhecida.
+</div>
 </section>
 
 <section id="oportunidades">
@@ -245,16 +283,21 @@ ZOCH DEEP é um espaço de divulgação de jogos, oportunidades e projetos music
 <script>
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
 const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const AI_API="https://zoch-ai-api.zefaniascuna228.workers.dev/api/chat";
+
 let allGames=[];
+let gamesRequestNumber=0;
+let gamesLoaded=false;
 
 function safeLink(value){
   try{
     const url=new URL(value);
     return ["https:","http:"].includes(url.protocol)?url.href:"";
-  }catch(e){return "";}
+  }catch(e){
+    return "";
+  }
 }
 
 function placeholder(){
@@ -263,9 +306,11 @@ function placeholder(){
   );
 }
 
+/* MOSTRAR JOGOS */
 function renderGames(){
-  const q=document.getElementById("search").value.toLowerCase();
+  const q=document.getElementById("search").value.toLowerCase().trim();
   const c=document.getElementById("category").value;
+
   const list=allGames.filter(g=>
     (g.title+" "+(g.description||"")).toLowerCase().includes(q)&&
     (!c||g.category===c)
@@ -273,6 +318,7 @@ function renderGames(){
 
   const root=document.getElementById("games");
   root.replaceChildren();
+
   document.getElementById("empty").hidden=!!list.length;
 
   list.forEach(g=>{
@@ -294,9 +340,11 @@ function renderGames(){
     const tag=document.createElement("span");
     tag.className="pill";
     tag.textContent=g.category||"Outros";
+
     el.append(img,h,p,tag);
 
     const link=safeLink(g.download_url)||safeLink(g.game_url);
+
     if(link){
       const a=document.createElement("a");
       a.className="btn";
@@ -306,29 +354,72 @@ function renderGames(){
       a.textContent="Abrir download";
       el.append(document.createElement("br"),a);
     }
+
     root.append(el);
   });
 }
 
+/* CARREGAR JOGOS ATUALIZADOS */
 async function loadGames(){
   const loading=document.getElementById("loading");
-  loading.hidden=false;
-  const {data,error}=await db.from("games")
-    .select("id,title,description,category,image_url,game_url,download_url,status")
-    .eq("status","published")
-    .order("created_at",{ascending:false});
+  const thisRequest=++gamesRequestNumber;
 
-  loading.hidden=true;
-  if(error){
+  if(!gamesLoaded){
     loading.hidden=false;
-    loading.textContent="Não foi possível carregar os jogos.";
-    console.error(error);
-    return;
+    loading.textContent="A carregar jogos...";
   }
-  allGames=data||[];
-  renderGames();
+
+  try{
+    const {data,error}=await db.from("games")
+      .select("id,title,description,category,image_url,game_url,download_url,status")
+      .eq("status","published")
+      .order("created_at",{ascending:false});
+
+    if(thisRequest!==gamesRequestNumber)return;
+
+    if(error)throw error;
+
+    /* Substituir a lista antiga pela lista atual da base de dados */
+    allGames=Array.isArray(data)?data:[];
+    gamesLoaded=true;
+
+    renderGames();
+    loading.hidden=true;
+
+  }catch(error){
+    console.error("Erro ao atualizar jogos:",error);
+
+    if(!gamesLoaded){
+      loading.hidden=false;
+      loading.textContent="Não foi possível carregar os jogos. Verifica a ligação.";
+    }else{
+      loading.hidden=false;
+      loading.textContent="Não foi possível atualizar os jogos. Vamos tentar novamente.";
+    }
+  }
 }
 
+/* ATUALIZAÇÃO AUTOMÁTICA DOS JOGOS */
+function refreshGames(){
+  if(document.visibilityState==="visible"){
+    loadGames();
+  }
+}
+
+/* Atualizar a cada 15 segundos */
+setInterval(refreshGames,15000);
+
+/* Atualizar quando o utilizador regressar à página */
+window.addEventListener("focus",refreshGames);
+
+/* Atualizar quando o separador voltar a ficar visível */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){
+    refreshGames();
+  }
+});
+
+/* OUTROS CONTEÚDOS */
 function createItemCard(item){
   const card=document.createElement("article");
   card.className="card";
@@ -359,6 +450,7 @@ function createItemCard(item){
   }
 
   const link=safeLink(item.link_url);
+
   if(link){
     const button=document.createElement("a");
     button.className="btn";
@@ -368,6 +460,7 @@ function createItemCard(item){
     button.textContent="Ver conteúdo";
     card.append(button);
   }
+
   return card;
 }
 
@@ -406,41 +499,47 @@ async function loadSiteItems(){
   });
 }
 
+/* CONTEÚDO DO SITE E BANNER */
 async function loadSiteContent(){
   const {data,error}=await db.from("site_content")
-    .select("*").eq("id",1).maybeSingle();
+    .select("*")
+    .eq("id",1)
+    .maybeSingle();
 
   if(error){
     console.error("Erro ao carregar conteúdo:",error);
     return;
   }
+
   if(!data)return;
 
   if(data.site_title){
     document.title=data.site_title+" | Jogos & Música";
     document.getElementById("heroTitle").textContent=data.site_title;
   }
+
   if(data.site_description){
     document.querySelector('meta[name="description"]').content=data.site_description;
     document.getElementById("heroDescription").textContent=data.site_description;
   }
+
   if(data.welcome_text){
     document.querySelector(".hero .tag").textContent=data.welcome_text;
   }
+
   if(data.about_text){
     document.getElementById("aboutText").textContent=data.about_text;
   }
 
-  /* MOSTRAR BANNER GUARDADO NO SUPABASE */
   const bannerUrl=safeLink(data.banner_image);
   const bannerArea=document.getElementById("bannerArea");
   const bannerImage=document.getElementById("siteBanner");
 
   if(bannerUrl){
-    bannerImage.src=bannerUrl;
     bannerImage.onerror=()=>{
       bannerArea.style.display="none";
     };
+    bannerImage.src=bannerUrl;
     bannerArea.style.display="block";
   }else{
     bannerArea.style.display="none";
@@ -452,6 +551,7 @@ async function loadSiteContent(){
   function addSocial(label,url){
     const safe=safeLink(url);
     if(!safe)return;
+
     const a=document.createElement("a");
     a.href=safe;
     a.target="_blank";
@@ -466,12 +566,12 @@ async function loadSiteContent(){
     email.textContent="Email: "+data.contact_email;
     box.append(email);
   }
+
   if(data.whatsapp){
     const phone=data.whatsapp.replace(/\D/g,"");
-    if(phone){
-      addSocial("WhatsApp","https://wa.me/"+phone);
-    }
+    if(phone)addSocial("WhatsApp","https://wa.me/"+phone);
   }
+
   addSocial("Facebook",data.facebook);
   addSocial("TikTok",data.tiktok);
 
@@ -480,9 +580,11 @@ async function loadSiteContent(){
   }
 }
 
+/* PESQUISA E CATEGORIAS */
 document.getElementById("search").addEventListener("input",renderGames);
 document.getElementById("category").addEventListener("change",renderGames);
 
+/* INICIAR SITE */
 async function start(){
   await Promise.all([
     loadSiteContent(),
@@ -490,6 +592,7 @@ async function start(){
     loadSiteItems()
   ]);
 }
+
 start();
 
 /* CHAT ZOCH AI */
@@ -530,11 +633,13 @@ function showAIReply(element,text){
 function addMessage(text,type){
   const message=document.createElement("div");
   message.className="zoch-message "+type;
+
   if(type==="zoch-bot"){
     showAIReply(message,text);
   }else{
     message.textContent=text;
   }
+
   aiMessages.append(message);
   aiMessages.scrollTop=aiMessages.scrollHeight;
   return message;
