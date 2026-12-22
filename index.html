@@ -33,6 +33,7 @@ section.panel{min-width:0;background:linear-gradient(145deg,#121c2e,#0b111d);bor
 .controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
 .controls input,.controls select{width:100%;background:#0b1220;color:white;border:1px solid #40506a;border-radius:8px;padding:9px}
 audio{width:100%;margin:8px 0;height:40px}.wide{margin-top:14px}.contact{display:flex;gap:12px;flex-wrap:wrap}#socialLinks a{color:var(--cyan)}
+.ad-intro{color:var(--muted);line-height:1.55}.ad-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.ad-plan{background:#172236;border:1px solid #35445f;border-radius:10px;padding:12px}.ad-plan strong{display:block;color:var(--cyan);font-size:20px;margin:6px 0}.ad-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.ad-form label{display:block;color:var(--muted);font-size:13px}.ad-form input,.ad-form textarea,.ad-form select{width:100%;margin:6px 0 10px;padding:11px;background:#0b1220;color:white;border:1px solid #40506a;border-radius:8px}.ad-form textarea{min-height:85px;resize:vertical}.ad-form .full{grid-column:1/-1}.ad-note{background:#0b1220;border:1px solid #35445f;border-radius:9px;padding:12px;color:var(--muted);overflow-wrap:anywhere}.ad-campaign{border-color:#3b5475}.ad-campaign .pill{color:#86efac;border-color:#258b61}#adMessage{color:#86efac;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:600px){.ad-plans{grid-template-columns:1fr}.ad-form{grid-template-columns:1fr}.ad-form .full{grid-column:auto}}
 .music-meta{color:#b2bfd4;font-size:12px;margin:4px 0}
 footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
 #zoch-ai-button{position:fixed;right:14px;bottom:15px;z-index:9;border:0;border-radius:25px;background:linear-gradient(100deg,#9333ea,#2563eb);color:white;padding:13px 17px;font-weight:bold;box-shadow:0 4px 18px #0008}
@@ -59,7 +60,23 @@ footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
 <section class="panel news" id="news"><h2>📰 ZOCH NEWS</h2><div class="grid" id="newsItems">A carregar notícias...</div></section>
 <section class="panel opportunities" id="oportunidades"><h2>🚀 Oportunidades</h2><div class="grid" id="opportunities">A carregar...</div></section>
 </div>
-<section class="panel wide" id="publicidade"><h2>Publicidade</h2><div class="grid" id="advertisements"></div></section>
+<section class="panel wide" id="publicidade"><h2>📢 Anuncie no ZOCH DEEP</h2>
+<p class="ad-intro">Divulgue a sua marca, negócio, produto ou projeto junto da comunidade ZOCH DEEP. Escolha um plano e envie o seu pedido. A publicação acontece depois da verificação manual do pagamento e da aprovação.</p>
+<div class="ad-plans" id="adPlans"><div class="ad-plan">7 dias<strong>A carregar...</strong></div><div class="ad-plan">15 dias<strong>A carregar...</strong></div><div class="ad-plan">30 dias<strong>A carregar...</strong></div></div>
+<div class="grid" id="advertisements"></div>
+<div class="card" style="margin-top:14px"><h3>Queres anunciar connosco?</h3>
+<form id="adRequestForm" class="ad-form">
+<div><label for="adBusiness">Nome da empresa ou anunciante</label><input id="adBusiness" maxlength="120" required></div>
+<div><label for="adContact">Contacto (telefone ou email)</label><input id="adContact" maxlength="120" required></div>
+<div><label for="adTitle">Título do anúncio</label><input id="adTitle" maxlength="150" required></div>
+<div><label for="adPlan">Duração do anúncio</label><select id="adPlan" required><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
+<div class="full"><label for="adDescription">Descrição do anúncio</label><textarea id="adDescription" maxlength="1500" required></textarea></div>
+<div><label for="adBanner">Link da imagem/banner (URL)</label><input id="adBanner" type="url" placeholder="https://..."></div>
+<div><label for="adTarget">Link de destino (URL)</label><input id="adTarget" type="url" placeholder="https://..." required></div>
+<div class="full ad-note" id="adPaymentInfo">Escolhe um plano para ver o valor e as instruções de pagamento.</div>
+<div class="full"><label for="adPaymentRef">Referência ou código da transação M-Pesa</label><input id="adPaymentRef" maxlength="120" placeholder="Preenche depois de efetuar o pagamento" required></div>
+<div class="full"><button class="btn" id="adSubmit" type="submit">Enviar pedido de publicidade</button><p class="muted" id="adMessage" aria-live="polite"></p></div>
+</form></div></section>
 <section class="panel wide" id="sobre"><h2>Sobre o projeto</h2><p class="muted" id="aboutText">ZOCH DEEP é um espaço de divulgação de jogos, oportunidades e projetos musicais.</p></section>
 <section class="panel wide" id="contacto"><h2>Contacto</h2><div class="contact" id="socialLinks"></div></section>
 </main>
@@ -72,7 +89,7 @@ const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
 const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
 const AI_API="https://zoch-ai-api.zefaniascuna228.workers.dev/api/chat";
 const $=id=>document.getElementById(id),db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let allGames=[];
+let allGames=[],adSettings=null;
 function safeLink(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function link(text,url,cls="btn"){const a=el("a",text,cls);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;}
@@ -88,6 +105,19 @@ async function loadSiteItems(){try{const {data,error}=await db.from("site_items"
 const groups={opportunity:$("opportunities"),advertisement:$("advertisements")};Object.values(groups).forEach(b=>b.replaceChildren());(data||[]).forEach(i=>{if(groups[i.type])groups[i.type].append(itemCard(i));});Object.values(groups).forEach(b=>{if(!b.children.length)message(b,"Ainda não há conteúdos publicados.");});}
 catch(e){console.error(e);["opportunities","advertisements"].forEach(id=>{if($(id).textContent.includes("A carregar"))message($(id),"Não foi possível carregar os conteúdos.");});}}
 
+// PUBLICIDADE: pedidos enviados pelos visitantes e campanhas aprovadas
+function formatMzn(value){const n=Number(value);return Number.isFinite(n)?n.toLocaleString("pt-MZ",{minimumFractionDigits:2,maximumFractionDigits:2})+" MT":"A consultar";}
+function updateAdPaymentInfo(){const days=Number($("adPlan").value||7),price=adSettings?adSettings["price_"+days]:null;const box=$("adPaymentInfo");if(!adSettings){box.textContent="Os dados de pagamento ainda não foram configurados. Tenta novamente mais tarde.";return;}
+const number=adSettings.mpesa_number||"A confirmar com a administração";const instructions=adSettings.payment_instructions||"Segue as instruções fornecidas pela administração.";box.textContent="Plano: "+days+" dias | Valor: "+formatMzn(price)+"\nM-Pesa: "+number+"\n"+instructions+"\nO anúncio só será publicado após confirmação manual do pagamento e aprovação.";}
+async function loadAdSettings(){try{const {data,error}=await db.from("ad_settings").select("mpesa_number,payment_instructions,price_7,price_15,price_30").eq("id",1).maybeSingle();if(error)throw error;adSettings=data;if(data){$("adPlans").replaceChildren();[7,15,30].forEach(days=>{const c=el("div",null,"ad-plan");c.append(el("span","Plano de "+days+" dias"));c.append(el("strong",formatMzn(data["price_"+days])));$("adPlans").append(c);});}updateAdPaymentInfo();}catch(e){console.error("Configuração de publicidade:",e);$("adPaymentInfo").textContent="Não foi possível carregar os preços e instruções. Tenta mais tarde.";}}
+$("adPlan").addEventListener("change",updateAdPaymentInfo);
+$("adRequestForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("adSubmit"),out=$("adMessage");if(!adSettings){out.textContent="A publicidade ainda não está configurada. Tenta novamente mais tarde.";return;}
+const days=Number($("adPlan").value),price=Number(adSettings["price_"+days]);if(![7,15,30].includes(days)||!Number.isFinite(price)||price<=0){out.textContent="Este plano ainda não tem preço disponível. Contacta a administração.";return;}
+const target=safeLink($("adTarget").value.trim());const banner=$("adBanner").value.trim()?safeLink($("adBanner").value.trim()):null;if(!target){out.textContent="O link de destino deve começar com http:// ou https://.";return;}if($("adBanner").value.trim()&&!banner){out.textContent="O link do banner não é válido.";return;}
+const payload={business_name:$("adBusiness").value.trim(),contact:$("adContact").value.trim(),ad_title:$("adTitle").value.trim(),description:$("adDescription").value.trim(),banner_url:banner,target_url:target,plan_days:days,price_mzn:price,payment_reference:$("adPaymentRef").value.trim(),payment_status:"pending",ad_status:"pending"};
+btn.disabled=true;out.textContent="A enviar pedido...";try{const {error}=await db.from("ad_requests").insert(payload);if(error)throw error;out.textContent="Pedido enviado! O pagamento será verificado manualmente pela administração. Guarda a referência da transação. A aprovação será feita depois da confirmação.";$("adRequestForm").reset();updateAdPaymentInfo();}catch(err){console.error(err);out.textContent="Não foi possível enviar o pedido: "+(err.message||"erro desconhecido");}finally{btn.disabled=false;}});
+async function loadAdCampaigns(){const box=$("advertisements");try{const now=new Date().toISOString();const {data,error}=await db.from("ad_campaigns").select("id,ad_title,description,banner_url,target_url,starts_at,ends_at,active").eq("active",true).lte("starts_at",now).gte("ends_at",now).order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data?.length){message(box,"Ainda não há campanhas publicitárias ativas.");return;}data.forEach(ad=>{const c=el("article",null,"card ad-campaign");if(ad.banner_url)cover(c,ad.banner_url,ad.ad_title);c.append(el("h3",ad.ad_title||"Publicidade"));if(ad.description)c.append(el("p",ad.description));const u=safeLink(ad.target_url);if(u)c.append(link("Saber mais",u,"btn"));box.append(c);});}catch(e){console.error("Campanhas:",e);message(box,"Não foi possível carregar as campanhas publicitárias.");}}
+
 // ZOCH MUSIC: catálogo próprio publicado na tabela music_tracks
 async function loadMusic(){const box=$("musicItems");try{const {data,error}=await db.from("music_tracks").select("id,title,artist,genre,cover_url,audio_url,release_date,allow_download,status,created_at").eq("status","published").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data?.length){message(box,"Ainda não há músicas publicadas. Volta em breve!");return;}
 data.forEach(track=>{const c=cardBase({title:track.title,image_url:track.cover_url});c.append(el("p",track.artist||"Artista ZOCH DEEP","music-meta"));if(track.genre)c.append(el("span",track.genre,"pill"));if(track.release_date)c.append(el("p","Lançamento: "+new Date(track.release_date+"T00:00:00").toLocaleDateString("pt-PT"),"music-meta"));
@@ -102,7 +132,7 @@ const banner=safeLink(data.banner_image);if(banner){$("siteBanner").onerror=()=>
 const box=$("socialLinks");box.replaceChildren();if(data.contact_email){const a=el("a","Email: "+data.contact_email);a.href="mailto:"+data.contact_email;box.append(a);}if(data.whatsapp){const n=data.whatsapp.replace(/\D/g,"");if(n)box.append(link("WhatsApp","https://wa.me/"+n,"btn alt"));}
 [["Facebook",data.facebook],["TikTok",data.tiktok]].forEach(([name,url])=>{const u=safeLink(url);if(u)box.append(link(name,u,"btn alt"));});if(data.footer_text)$("footerText").textContent=data.footer_text;}catch(e){console.error(e);}}
 $("search").addEventListener("input",renderGames);$("category").addEventListener("change",renderGames);
-let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{await Promise.all([loadGames(),loadSiteItems(),loadMusic(),loadNews(),loadSiteContent()]);}finally{refreshing=false;}}
+let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{await Promise.all([loadGames(),loadSiteItems(),loadMusic(),loadNews(),loadSiteContent(),loadAdSettings(),loadAdCampaigns()]);}finally{refreshing=false;}}
 refresh();setInterval(()=>{if(!document.hidden)refresh();},60000);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 const aiButton=$("zoch-ai-button"),chat=$("zoch-chat"),question=$("zoch-question"),messages=$("zoch-messages"),send=$("zoch-send");let historyAI=[];
 function addMessage(text,type){const n=el("div",null,"zoch-message "+type);n.textContent=text;messages.append(n);messages.scrollTop=messages.scrollHeight;return n;}
