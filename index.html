@@ -1,739 +1,160 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="ZOCH DEEP: jogos, música, notícias, torneios, oportunidades e conteúdos digitais.">
+<meta name="description" content="ZOCH DEEP: jogos, música, notícias e oportunidades.">
 <title>ZOCH DEEP | Jogos, Música e Oportunidades</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
---bg:#080b14;--panel:#121a2b;--line:#29364d;
---txt:#f5f7ff;--muted:#aab5c9;--cyan:#22d3ee;--purple:#8b5cf6
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-margin:0;background:radial-gradient(circle at 80% 0%,#252052 0,transparent 34%),var(--bg);
-color:var(--txt);font-family:Arial,sans-serif
-}
-a{color:inherit;text-decoration:none}
-header{
-position:sticky;top:0;z-index:4;
-background:#080b14ed;border-bottom:1px solid var(--line)
-}
-nav{
-max-width:1100px;margin:auto;padding:15px 20px;
-display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap
-}
-.logo{font-weight:900;letter-spacing:2px;font-size:21px}
-.logo span,h1 span{color:var(--cyan)}
-.links{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
-.banner-area{display:none;max-width:1100px;margin:22px auto 0;padding:0 20px}
-.banner-area img{
-display:block;width:100%;max-height:360px;object-fit:cover;
-border-radius:16px;border:1px solid var(--line);background:#121a2b
-}
-.hero,main section{
-max-width:1100px;margin:auto;padding-left:20px;padding-right:20px
-}
-.hero{padding-top:76px;padding-bottom:65px}
-.tag{
-color:var(--cyan);font-size:12px;letter-spacing:3px;
-text-transform:uppercase;font-weight:bold
-}
-h1{font-size:clamp(48px,10vw,84px);letter-spacing:-4px;line-height:.95;margin:16px 0}
-.hero p,.muted{color:var(--muted);line-height:1.7;max-width:680px}
-.btn{
-display:inline-block;padding:12px 17px;border-radius:9px;
-background:linear-gradient(100deg,var(--purple),#4f46e5);
-font-weight:bold;border:0;color:white;cursor:pointer
-}
-.btn.alt{background:transparent;border:1px solid #566078}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-main section{padding-top:30px;padding-bottom:42px}
-.heading{font-size:27px;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card{
-background:linear-gradient(145deg,#182238,#0e1422);
-border:1px solid var(--line);border-radius:14px;padding:17px;overflow:hidden
-}
-.cover{
-width:100%;height:125px;object-fit:cover;
-border-radius:9px;background:#202b42
-}
-.card h3{margin:12px 0 7px}
-.card p{color:var(--muted);font-size:14px;line-height:1.55}
-.pill{
-display:inline-block;border:1px solid #526078;color:#d6e1f5;
-border-radius:20px;padding:4px 9px;font-size:11px;margin:3px 4px 4px 0
-}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-.controls input,.controls select{
-background:#111a2b;color:white;border:1px solid #40506a;
-padding:11px;border-radius:8px;min-width:180px
-}
-.notice{
-border:1px solid #695c31;background:#2b2516;border-radius:12px;
-padding:14px;color:#f5e6b8;font-size:13px;line-height:1.6;margin-top:18px
-}
-.contact{
-background:linear-gradient(120deg,#171b3b,#101827);
-border:1px solid #34365c;border-radius:16px;padding:22px
-}
-footer{
-text-align:center;border-top:1px solid var(--line);
-padding:22px;color:var(--muted);font-size:13px
-}
-#socialLinks{display:flex;gap:14px;flex-wrap:wrap}
-#socialLinks a{color:var(--cyan);text-decoration:underline}
-@media(max-width:600px){
-nav{align-items:flex-start;flex-direction:column}
-h1{letter-spacing:-2px}
-.banner-area{margin-top:14px}
-.banner-area img{max-height:220px}
-}
-
-/* ZOCH AI */
-#zoch-ai-button{
-position:fixed;right:16px;bottom:18px;z-index:9999;
-background:linear-gradient(100deg,#8b5cf6,#4f46e5);
-color:white;border:0;border-radius:30px;padding:15px 19px;
-font-weight:bold;font-size:15px;box-shadow:0 4px 20px #0008;cursor:pointer
-}
-#zoch-chat{
-display:none;position:fixed;right:12px;bottom:82px;
-width:min(380px,calc(100vw - 24px));height:480px;max-height:75vh;
-z-index:9999;background:#121a2b;border:1px solid #22d3ee;
-border-radius:16px;overflow:hidden;box-shadow:0 5px 25px #0009
-}
-#zoch-chat header{
-position:static;padding:14px;display:flex;
-justify-content:space-between;align-items:center;background:#182238
-}
-#zoch-chat h3{margin:0;color:#22d3ee}
-#zoch-close{background:none;border:0;color:white;font-size:22px;cursor:pointer}
-#zoch-messages{
-height:calc(100% - 120px);overflow-y:auto;padding:13px;font-size:14px;line-height:1.6
-}
-.zoch-message{
-padding:10px;margin:8px 0;border-radius:10px;
-max-width:92%;overflow-wrap:anywhere;white-space:pre-wrap
-}
-.zoch-bot{background:#202b42}
-.zoch-user{background:#4f46e5;margin-left:auto}
-.zoch-bot a{color:#22d3ee;text-decoration:underline;overflow-wrap:anywhere}
-#zoch-form{display:flex;gap:6px;padding:10px;border-top:1px solid #29364d}
-#zoch-question{
-flex:1;min-width:0;padding:11px;border-radius:8px;
-border:1px solid #40506a;background:#080b14;color:white
-}
-#zoch-form button{
-background:#22d3ee;color:#080b14;border:0;
-border-radius:8px;padding:10px;font-weight:bold;cursor:pointer
-}
-#zoch-form button:disabled{opacity:.5;cursor:not-allowed}
+:root{--bg:#080b14;--panel:#111a2b;--line:#29364d;--txt:#f5f7ff;--muted:#b2bfd4;--cyan:#22d3ee;--purple:#a855f7;--pink:#ec4899}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#080b14f5;border-bottom:1px solid var(--line)}
+nav{max-width:1440px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;white-space:nowrap;letter-spacing:1px}.logo span{color:var(--cyan)}
+.links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
+.links a:hover{color:var(--cyan)}.wrap{max-width:1440px;margin:auto;padding:0 16px}
+#bannerArea{display:none;margin-top:14px}#siteBanner{width:100%;max-height:340px;object-fit:cover;border-radius:15px}
+.hero{margin:14px 0;padding:clamp(25px,5vw,65px);border:1px solid #5541a0;border-radius:20px;background:radial-gradient(ellipse at 85% 20%,#6827aa 0,transparent 45%),radial-gradient(ellipse at 65% 100%,#005da1 0,transparent 55%),#11152b;overflow:hidden}
+.tag{color:var(--cyan);font-weight:bold;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(43px,8vw,100px);line-height:1;margin:14px 0;letter-spacing:-2px}h1 span{color:var(--cyan)}
+.hero p{max-width:650px;color:#e0e7ff;line-height:1.5}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;border:0;border-radius:9px;background:linear-gradient(110deg,#9333ea,#2563eb);color:white;font-weight:bold;padding:10px 14px;cursor:pointer}
+.btn.alt{background:#19253a;border:1px solid #465570}.btn.music{background:#b51783}.btn.game{background:#087d61}
+.dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+section.panel{min-width:0;background:linear-gradient(145deg,#121c2e,#0b111d);border:1px solid var(--line);border-radius:15px;padding:14px;scroll-margin-top:100px}
+.panel h2{font-size:21px;margin:0 0 12px}.games h2{color:var(--cyan)}.music h2{color:#f472e0}.news h2{color:#a3e635}.opportunities h2{color:#facc15}
+.grid{display:grid;gap:10px}.card{background:#172236;border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0;overflow-wrap:anywhere}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#202b42}
+.card h3{margin:8px 0;font-size:17px}.card p,.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.pill{display:inline-block;font-size:11px;color:#d6e1f5;border:1px solid #526078;border-radius:20px;padding:4px 8px}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.controls input,.controls select{width:100%;background:#0b1220;color:white;border:1px solid #40506a;border-radius:8px;padding:9px}
+audio{width:100%;margin:8px 0;height:40px}.wide{margin-top:14px}.contact{display:flex;gap:12px;flex-wrap:wrap}#socialLinks a{color:var(--cyan)}
+footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
+#zoch-ai-button{position:fixed;right:14px;bottom:15px;z-index:9;border:0;border-radius:25px;background:linear-gradient(100deg,#9333ea,#2563eb);color:white;padding:13px 17px;font-weight:bold;box-shadow:0 4px 18px #0008}
+#zoch-chat{display:none;position:fixed;right:12px;bottom:15px;width:min(380px,calc(100vw - 24px));height:480px;max-height:80vh;z-index:10;background:#121a2b;border:1px solid var(--cyan);border-radius:15px;overflow:hidden;box-shadow:0 5px 25px #0009}
+#zoch-chat header{position:static;padding:12px;display:flex;justify-content:space-between;align-items:center}#zoch-chat h3{margin:0;color:var(--cyan)}
+#zoch-close{background:none;border:0;color:white;font-size:24px}#zoch-messages{height:calc(100% - 110px);overflow:auto;padding:12px}
+.zoch-message{padding:9px;margin:8px 0;border-radius:10px;max-width:95%;white-space:pre-wrap;overflow-wrap:anywhere}.zoch-bot{background:#202b42}.zoch-user{background:#4f46e5;margin-left:auto}.zoch-bot a{color:var(--cyan);text-decoration:underline}
+#zoch-form{display:flex;gap:6px;padding:8px}#zoch-question{min-width:0;flex:1;background:#080b14;color:white;border:1px solid #40506a;border-radius:8px;padding:9px}
+@media(max-width:1050px){.dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dashboard{grid-template-columns:1fr}nav{gap:8px;padding:9px 12px}.links{gap:10px;font-size:12px}.wrap{padding:0 10px}.hero{padding:24px 16px}html{scroll-padding-top:140px}}
 </style>
 </head>
-
 <body>
-
-<header>
-<nav>
-<a class="logo" href="#inicio">ZOCH <span>DEEP</span></a>
+<header><nav>
+<a class="logo" href="#inicio">♛ ZOCH <span>DEEP</span></a>
 <div class="links">
-<a href="#jogos">Jogos</a>
-<a href="#news">NEWS</a>
-<a href="#oportunidades">Oportunidades</a>
-<a href="#musica">Música</a>
-<a href="#publicidade">Publicidade</a>
-<a href="#sobre">Sobre</a>
-<a href="#contacto">Contacto</a>
-<a href="admin.html">Administração</a>
-</div>
-</nav>
-</header>
-
-<div class="banner-area" id="bannerArea">
-<img id="siteBanner" alt="Banner ZOCH DEEP">
-</div>
-
-<main>
+<a href="#inicio">Início</a><a href="#jogos">🎮 Jogos</a><a href="#musica">🎵 Música</a><a href="#news">📰 Notícias</a><a href="#oportunidades">🚀 Oportunidades</a><a href="#publicidade">Publicidade</a><a href="#sobre">Sobre</a><a href="#contacto">Contacto</a><a href="admin.html">Administração</a>
+</div></nav></header>
+<main class="wrap">
+<div id="bannerArea"><img id="siteBanner" alt="Banner ZOCH DEEP"></div>
 <section class="hero" id="inicio">
-<div class="tag">Jogos • Comunidade • Música</div>
+<div class="tag">Jogos • Música • Comunidade</div>
 <h1 id="heroTitle">ZOCH <span>DEEP</span></h1>
-<p id="heroDescription">
-Descobre jogos para Android, acompanha torneios, oportunidades e projetos musicais Zoch Deep.
-</p>
-<div class="actions">
-<a class="btn" href="#jogos">Explorar jogos</a>
-<a class="btn alt" href="#oportunidades">Ver oportunidades</a>
+<p id="heroDescription">Descobre jogos para Android, acompanha torneios, oportunidades e projetos musicais Zoch Deep.</p>
+<div class="actions"><a class="btn" href="#jogos">Explorar jogos</a><a class="btn alt" href="#musica">Ouvir música</a></div>
+</section>
+<div class="dashboard">
+<section class="panel games" id="jogos"><h2>🎮 ZOCH GAMES</h2>
+<div class="controls"><input id="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option><option>Corridas</option><option>Futebol</option><option>Caminhões</option><option>Aventura</option><option>Estratégia</option><option>Outros</option></select></div>
+<div class="grid" id="games">A carregar jogos...</div>
+<p class="muted">Descarrega apenas de fontes oficiais e autorizadas.</p></section>
+<section class="panel music" id="musica"><h2>🎵 ZOCH MUSIC</h2><div class="grid" id="musicItems">A carregar músicas...</div></section>
+<section class="panel news" id="news"><h2>📰 ZOCH NEWS</h2><div class="grid" id="newsItems">A carregar notícias...</div></section>
+<section class="panel opportunities" id="oportunidades"><h2>🚀 Oportunidades</h2><div class="grid" id="opportunities">A carregar...</div></section>
 </div>
-</section>
-
-<section id="jogos">
-<h2 class="heading">Biblioteca de jogos</h2>
-<p class="muted">Pesquisa jogos e abre os respetivos links de download oficiais.</p>
-<div class="controls">
-<input id="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo">
-<select id="category">
-<option value="">Todas as categorias</option>
-<option>Corridas</option>
-<option>Futebol</option>
-<option>Caminhões</option>
-<option>Aventura</option>
-<option>Estratégia</option>
-<option>Outros</option>
-</select>
-</div>
-<div class="grid" id="games"></div>
-<p class="muted" id="empty" hidden>Ainda não há jogos publicados nesta categoria.</p>
-<p class="muted" id="loading">A carregar jogos...</p>
-<div class="notice">
-<strong>Segurança:</strong> descarrega apenas de lojas ou páginas oficiais. Evita aplicações de origem desconhecida.
-</div>
-</section>
-
-<!-- ZOCH DEEP NEWS -->
-<section id="news">
-<h2 class="heading">ZOCH DEEP NEWS</h2>
-<p class="muted">Notícias, lançamentos, atualizações de jogos e oportunidades.</p>
-<div class="grid" id="newsItems">
-<p class="muted">A carregar notícias...</p>
-</div>
-</section>
-
-<section id="oportunidades">
-<h2 class="heading">Torneios e oportunidades</h2>
-<p class="muted">Informações sobre eventos, competições e oportunidades.</p>
-<div class="grid" id="opportunities"></div>
-</section>
-
-<section id="musica">
-<h2 class="heading">Música Zoch Deep</h2>
-<p class="muted">Instrumentais, lançamentos, vídeos e projetos musicais.</p>
-<div class="grid" id="musicItems"></div>
-</section>
-
-<section id="publicidade">
-<h2 class="heading">Publicidade</h2>
-<p class="muted">Divulgação e anúncios publicados na plataforma.</p>
-<div class="grid" id="advertisements"></div>
-</section>
-
-<section id="sobre">
-<h2 class="heading">Sobre o projeto</h2>
-<p class="muted" id="aboutText">
-ZOCH DEEP é um espaço de divulgação de jogos, oportunidades e projetos musicais.
-</p>
-</section>
-
-<section id="contacto">
-<div class="contact">
-<h2 class="heading">Contacto</h2>
-<p class="muted" id="contactText">Contacta a plataforma através das redes sociais disponíveis.</p>
-<div id="socialLinks"></div>
-</div>
-</section>
+<section class="panel wide" id="publicidade"><h2>Publicidade</h2><div class="grid" id="advertisements"></div></section>
+<section class="panel wide" id="sobre"><h2>Sobre o projeto</h2><p class="muted" id="aboutText">ZOCH DEEP é um espaço de divulgação de jogos, oportunidades e projetos musicais.</p></section>
+<section class="panel wide" id="contacto"><h2>Contacto</h2><div class="contact" id="socialLinks"></div></section>
 </main>
-
 <footer id="footerText">© 2026 ZOCH DEEP — Jogos, oportunidades e música.</footer>
-
-<button id="zoch-ai-button" type="button">🤖 Conversar com ZOCH AI</button>
-
-<div id="zoch-chat">
-<header>
-<h3>🤖 ZOCH AI</h3>
-<button id="zoch-close" type="button" aria-label="Fechar">×</button>
-</header>
-<div id="zoch-messages" aria-live="polite">
-<div class="zoch-message zoch-bot">Olá! Sou o ZOCH AI. Como posso ajudar?</div>
-</div>
-<form id="zoch-form">
-<input id="zoch-question" type="text" placeholder="Escreve uma mensagem..." autocomplete="off" required>
-<button id="zoch-send" type="submit">Enviar</button>
-</form>
-</div>
-
+<button id="zoch-ai-button">🤖 ZOCH AI</button>
+<div id="zoch-chat"><header><h3>🤖 ZOCH AI</h3><button id="zoch-close" aria-label="Fechar">×</button></header>
+<div id="zoch-messages" aria-live="polite"><div class="zoch-message zoch-bot">Olá! Como posso ajudar?</div></div>
+<form id="zoch-form"><input id="zoch-question" placeholder="Escreve uma mensagem..." required><button class="btn" id="zoch-send">Enviar</button></form></div>
 <script>
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
 const SUPABASE_KEY="sb_publishable_sRvBnidKgypaq7ZihzwNVQ_wA20FANe";
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const AI_API="https://zoch-ai-api.zefaniascuna228.workers.dev/api/chat";
-
+const $=id=>document.getElementById(id);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let allGames=[];
-let gamesRequestNumber=0;
-let gamesLoaded=false;
-
-function safeLink(value){
-  try{
-    const url=new URL(value);
-    return ["https:","http:"].includes(url.protocol)?url.href:"";
-  }catch(e){return "";}
-}
-
-function placeholder(){
-  return "data:image/svg+xml,"+encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="250"><rect width="100%" height="100%" fill="#202b42"/><text x="50%" y="54%" text-anchor="middle" fill="#22d3ee" font-size="28">ZOCH DEEP</text></svg>'
-  );
-}
-
-/* MOSTRAR JOGOS */
+function safeLink(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
+function link(text,url,cls="btn"){const a=el("a",text,cls);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;}
+function cover(card,url,title){const src=safeLink(url);if(!src)return;const img=el("img",null,"cover");img.src=src;img.alt=title||"Capa";img.loading="lazy";img.onerror=()=>img.remove();card.append(img);}
+function message(box,text){box.replaceChildren(el("p",text,"muted"));}
+function cardBase(item){const c=el("article",null,"card");cover(c,item.image_url,item.title);c.append(el("h3",item.title||"Sem título"));return c;}
 function renderGames(){
-  const q=document.getElementById("search").value.toLowerCase().trim();
-  const c=document.getElementById("category").value;
-
-  const list=allGames.filter(g=>
-    (g.title+" "+(g.description||"")).toLowerCase().includes(q)&&
-    (!c||g.category===c)
-  );
-
-  const root=document.getElementById("games");
-  root.replaceChildren();
-  document.getElementById("empty").hidden=!!list.length;
-
-  list.forEach(g=>{
-    const el=document.createElement("article");
-    el.className="card";
-
-    const img=document.createElement("img");
-    img.className="cover";
-    img.alt="Capa de "+g.title;
-    img.src=safeLink(g.image_url)||placeholder();
-    img.onerror=()=>{img.src=placeholder();};
-
-    const h=document.createElement("h3");
-    h.textContent=g.title;
-
-    const p=document.createElement("p");
-    p.textContent=g.description||"Sem descrição.";
-
-    const tag=document.createElement("span");
-    tag.className="pill";
-    tag.textContent=g.category||"Outros";
-
-    el.append(img,h,p,tag);
-
-    const link=safeLink(g.download_url)||safeLink(g.game_url);
-    if(link){
-      const a=document.createElement("a");
-      a.className="btn";
-      a.href=link;
-      a.target="_blank";
-      a.rel="noopener noreferrer";
-      a.textContent="Abrir download";
-      el.append(document.createElement("br"),a);
-    }
-    root.append(el);
-  });
+const q=$("search").value.toLowerCase().trim(),cat=$("category").value;
+const list=allGames.filter(g=>(g.title+" "+(g.description||"")).toLowerCase().includes(q)&&(!cat||g.category===cat));
+const box=$("games");box.replaceChildren();
+if(!list.length){message(box,"Ainda não há jogos nesta categoria.");return;}
+list.forEach(g=>{const c=cardBase(g);c.append(el("span",g.category||"Outros","pill"));if(g.description)c.append(el("p",g.description));
+const url=safeLink(g.download_url)||safeLink(g.game_url);if(url)c.append(link("⬇ Abrir download",url,"btn game"));box.append(c);});
 }
-
-/* CARREGAR JOGOS */
 async function loadGames(){
-  const loading=document.getElementById("loading");
-  const thisRequest=++gamesRequestNumber;
-
-  if(!gamesLoaded){
-    loading.hidden=false;
-    loading.textContent="A carregar jogos...";
-  }
-
-  try{
-    const {data,error}=await db.from("games")
-      .select("id,title,description,category,image_url,game_url,download_url,status")
-      .eq("status","published")
-      .order("created_at",{ascending:false});
-
-    if(thisRequest!==gamesRequestNumber)return;
-    if(error)throw error;
-
-    allGames=Array.isArray(data)?data:[];
-    gamesLoaded=true;
-    renderGames();
-    loading.hidden=true;
-  }catch(error){
-    console.error("Erro ao atualizar jogos:",error);
-    if(!gamesLoaded){
-      loading.hidden=false;
-      loading.textContent="Não foi possível carregar os jogos. Verifica a ligação.";
-    }else{
-      loading.hidden=false;
-      loading.textContent="Não foi possível atualizar os jogos. Vamos tentar novamente.";
-    }
-  }
+try{const {data,error}=await db.from("games").select("id,title,description,category,image_url,game_url,download_url,status").eq("status","published").order("created_at",{ascending:false});
+if(error)throw error;allGames=data||[];renderGames();}catch(e){console.error(e);if(!allGames.length)message($("games"),"Não foi possível carregar os jogos.");}}
+function itemCard(item){
+const c=cardBase(item);if(item.description)c.append(el("p",item.description));if(item.content)c.append(el("p",item.content));
+const url=safeLink(item.link_url);
+if(item.type==="music"&&url&&/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(url)){
+const audio=el("audio");audio.controls=true;audio.preload="none";audio.src=url;c.append(audio);
+const a=link("⬇ Baixar música",url,"btn music");a.download="";c.append(a);
+}else if(url)c.append(link(item.type==="music"?"Ouvir na fonte":"Ver conteúdo",url));
+return c;
 }
-
-/* ATUALIZAÇÃO DOS JOGOS */
-function refreshGames(){
-  if(document.visibilityState==="visible")loadGames();
-}
-setInterval(refreshGames,15000);
-window.addEventListener("focus",refreshGames);
-document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible")refreshGames();
-});
-
-/* OUTROS CONTEÚDOS */
-function createItemCard(item){
-  const card=document.createElement("article");
-  card.className="card";
-
-  if(item.image_url){
-    const image=document.createElement("img");
-    image.className="cover";
-    image.alt=item.title||"Imagem";
-    image.src=safeLink(item.image_url)||placeholder();
-    image.onerror=()=>{image.src=placeholder();};
-    card.append(image);
-  }
-
-  const title=document.createElement("h3");
-  title.textContent=item.title||"Sem título";
-  card.append(title);
-
-  if(item.description){
-    const desc=document.createElement("p");
-    desc.textContent=item.description;
-    card.append(desc);
-  }
-
-  if(item.content){
-    const content=document.createElement("p");
-    content.textContent=item.content;
-    card.append(content);
-  }
-
-  const link=safeLink(item.link_url);
-  if(link){
-    const button=document.createElement("a");
-    button.className="btn";
-    button.href=link;
-    button.target="_blank";
-    button.rel="noopener noreferrer";
-    button.textContent="Ver conteúdo";
-    card.append(button);
-  }
-  return card;
-}
-
+let lastSiteItemsSignature=null;
 async function loadSiteItems(){
-  const {data,error}=await db.from("site_items")
-    .select("id,type,title,description,image_url,link_url,content,status,sort_order")
-    .eq("status","published")
-    .order("sort_order",{ascending:true})
-    .order("created_at",{ascending:false});
-
-  if(error){
-    console.error("Erro ao carregar conteúdos:",error);
-    return;
-  }
-
-  const groups={
-    opportunity:document.getElementById("opportunities"),
-    music:document.getElementById("musicItems"),
-    advertisement:document.getElementById("advertisements")
-  };
-
-  Object.values(groups).forEach(box=>box.replaceChildren());
-
-  (data||[]).forEach(item=>{
-    const box=groups[item.type];
-    if(box)box.append(createItemCard(item));
-  });
-
-  Object.values(groups).forEach(box=>{
-    if(!box.children.length){
-      const message=document.createElement("p");
-      message.className="muted";
-      message.textContent="Ainda não há conteúdos publicados nesta secção.";
-      box.append(message);
-    }
-  });
-}
-
-/* ZOCH DEEP NEWS */
+try{const {data,error}=await db.from("site_items").select("id,type,title,description,image_url,link_url,content,status,sort_order").eq("status","published").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+if(error)throw error;
+const signature=JSON.stringify(data||[]);
+if(signature===lastSiteItemsSignature)return;
+lastSiteItemsSignature=signature;
+const groups={opportunity:$("opportunities"),music:$("musicItems"),advertisement:$("advertisements")};
+Object.values(groups).forEach(b=>b.replaceChildren());
+(data||[]).forEach(i=>{if(groups[i.type])groups[i.type].append(itemCard(i));});
+Object.values(groups).forEach(b=>{if(!b.children.length)message(b,"Ainda não há conteúdos publicados.");});
+}catch(e){console.error(e);["opportunities","musicItems","advertisements"].forEach(id=>{if($(id).textContent.includes("A carregar"))message($(id),"Não foi possível carregar os conteúdos.");});}}
 async function loadNews(){
-  const box=document.getElementById("newsItems");
-
-  try{
-    const {data,error}=await db.from("news_items")
-      .select("id,title,category,description,source_name,source_url,published_at,image_url,created_at")
-      .eq("status","published")
-      .order("created_at",{ascending:false});
-
-    if(error)throw error;
-
-    box.replaceChildren();
-
-    if(!data||data.length===0){
-      const message=document.createElement("p");
-      message.className="muted";
-      message.textContent="Ainda não existem notícias publicadas.";
-      box.append(message);
-      return;
-    }
-
-    data.forEach(item=>{
-      const card=document.createElement("article");
-      card.className="card";
-
-      if(item.image_url){
-        const img=document.createElement("img");
-        img.className="cover";
-        img.src=safeLink(item.image_url)||placeholder();
-        img.alt=item.title||"Imagem da notícia";
-        img.onerror=()=>{img.src=placeholder();};
-        card.append(img);
-      }
-
-      const category=document.createElement("span");
-      category.className="pill";
-      category.textContent=item.category||"Notícias";
-
-      const title=document.createElement("h3");
-      title.textContent=item.title||"Sem título";
-
-      const description=document.createElement("p");
-      description.textContent=item.description||"Sem descrição.";
-
-      card.append(category,title,description);
-
-      if(item.published_at){
-        const date=document.createElement("p");
-        date.className="muted";
-        const parsedDate=new Date(item.published_at);
-        date.textContent=Number.isNaN(parsedDate.getTime())
-          ?""
-          :parsedDate.toLocaleDateString("pt-PT");
-        if(date.textContent)card.append(date);
-      }
-
-      if(item.source_name){
-        const source=document.createElement("p");
-        source.className="muted";
-        source.textContent="Fonte: "+item.source_name;
-        card.append(source);
-      }
-
-      const url=safeLink(item.source_url);
-      if(url){
-        const link=document.createElement("a");
-        link.className="btn";
-        link.href=url;
-        link.target="_blank";
-        link.rel="noopener noreferrer";
-        link.textContent="Ler notícia";
-        card.append(link);
-      }
-
-      box.append(card);
-    });
-
-  }catch(error){
-    console.error("Erro NEWS:",error);
-    box.replaceChildren();
-    const message=document.createElement("p");
-    message.className="muted";
-    message.textContent="Não foi possível carregar as notícias. Tenta novamente.";
-    box.append(message);
-  }
-}
-
-/* CONTEÚDO DO SITE E BANNER */
+const box=$("newsItems");
+try{const {data,error}=await db.from("news_items").select("id,title,category,description,source_name,source_url,published_at,image_url,created_at").eq("status","published").order("created_at",{ascending:false});
+if(error)throw error;box.replaceChildren();
+if(!data?.length){message(box,"Ainda não há notícias publicadas.");return;}
+data.forEach(i=>{const c=cardBase(i);c.append(el("span",i.category||"Notícias","pill"));if(i.description)c.append(el("p",i.description));
+if(i.published_at){const d=new Date(i.published_at);if(!isNaN(d))c.append(el("p",d.toLocaleString("pt-PT"),"muted"));}
+if(i.source_name)c.append(el("p","Fonte: "+i.source_name,"muted"));const u=safeLink(i.source_url);if(u)c.append(link("Ler notícia",u));box.append(c);});
+}catch(e){console.error(e);if(box.textContent.includes("A carregar"))message(box,"Não foi possível carregar as notícias.");}}
 async function loadSiteContent(){
-  const {data,error}=await db.from("site_content")
-    .select("*")
-    .eq("id",1)
-    .maybeSingle();
-
-  if(error){
-    console.error("Erro ao carregar conteúdo:",error);
-    return;
-  }
-  if(!data)return;
-
-  if(data.site_title){
-    document.title=data.site_title+" | Jogos & Música";
-    document.getElementById("heroTitle").textContent=data.site_title;
-  }
-
-  if(data.site_description){
-    document.querySelector('meta[name="description"]').content=data.site_description;
-    document.getElementById("heroDescription").textContent=data.site_description;
-  }
-
-  if(data.welcome_text){
-    document.querySelector(".hero .tag").textContent=data.welcome_text;
-  }
-
-  if(data.about_text){
-    document.getElementById("aboutText").textContent=data.about_text;
-  }
-
-  const bannerUrl=safeLink(data.banner_image);
-  const bannerArea=document.getElementById("bannerArea");
-  const bannerImage=document.getElementById("siteBanner");
-
-  if(bannerUrl){
-    bannerImage.onerror=()=>{bannerArea.style.display="none";};
-    bannerImage.src=bannerUrl;
-    bannerArea.style.display="block";
-  }else{
-    bannerArea.style.display="none";
-  }
-
-  const box=document.getElementById("socialLinks");
-  box.replaceChildren();
-
-  function addSocial(label,url){
-    const safe=safeLink(url);
-    if(!safe)return;
-    const a=document.createElement("a");
-    a.href=safe;
-    a.target="_blank";
-    a.rel="noopener noreferrer";
-    a.textContent=label;
-    box.append(a);
-  }
-
-  if(data.contact_email){
-    const email=document.createElement("a");
-    email.href="mailto:"+data.contact_email;
-    email.textContent="Email: "+data.contact_email;
-    box.append(email);
-  }
-
-  if(data.whatsapp){
-    const phone=data.whatsapp.replace(/\D/g,"");
-    if(phone)addSocial("WhatsApp","https://wa.me/"+phone);
-  }
-
-  addSocial("Facebook",data.facebook);
-  addSocial("TikTok",data.tiktok);
-
-  if(data.footer_text){
-    document.getElementById("footerText").textContent=data.footer_text;
-  }
-}
-
-/* PESQUISA E CATEGORIAS */
-document.getElementById("search").addEventListener("input",renderGames);
-document.getElementById("category").addEventListener("change",renderGames);
-
-/* INICIAR SITE */
-async function start(){
-  await Promise.all([
-    loadSiteContent(),
-    loadGames(),
-    loadSiteItems(),
-    loadNews()
-  ]);
-}
-start();
-
-/* ATUALIZAR NOTÍCIAS A CADA 60 SEGUNDOS */
-setInterval(()=>{
-  if(document.visibilityState==="visible")loadNews();
-},60000);
-
-/* CHAT ZOCH AI */
-const aiButton=document.getElementById("zoch-ai-button");
-const aiChat=document.getElementById("zoch-chat");
-const aiClose=document.getElementById("zoch-close");
-const aiForm=document.getElementById("zoch-form");
-const aiQuestion=document.getElementById("zoch-question");
-const aiMessages=document.getElementById("zoch-messages");
-const aiSend=document.getElementById("zoch-send");
-
-let aiHistory=[];
-
-function showAIReply(element,text){
-  element.replaceChildren();
-  const parts=String(text).split(/(https?:\/\/[^\s<]+)/g);
-
-  parts.forEach(part=>{
-    if(/^https?:\/\//i.test(part)){
-      const clean=part.replace(/[.,!?;:]+$/,"");
-      const ending=part.slice(clean.length);
-      const a=document.createElement("a");
-      a.href=clean;
-      a.textContent=clean;
-      a.target="_blank";
-      a.rel="noopener noreferrer";
-      element.append(a);
-      if(ending)element.append(document.createTextNode(ending));
-    }else{
-      element.append(document.createTextNode(part));
-    }
-  });
-}
-
-function addMessage(text,type){
-  const message=document.createElement("div");
-  message.className="zoch-message "+type;
-  if(type==="zoch-bot")showAIReply(message,text);
-  else message.textContent=text;
-  aiMessages.append(message);
-  aiMessages.scrollTop=aiMessages.scrollHeight;
-  return message;
-}
-
-aiButton.addEventListener("click",()=>{
-  aiChat.style.display="block";
-  aiButton.style.display="none";
-  aiQuestion.focus();
-});
-
-aiClose.addEventListener("click",()=>{
-  aiChat.style.display="none";
-  aiButton.style.display="block";
-});
-
-aiForm.addEventListener("submit",async(event)=>{
-  event.preventDefault();
-  const question=aiQuestion.value.trim();
-  if(!question)return;
-
-  addMessage(question,"zoch-user");
-  aiQuestion.value="";
-  aiSend.disabled=true;
-  aiQuestion.disabled=true;
-
-  const botMessage=addMessage("ZOCH AI está a pensar...","zoch-bot");
-
-  try{
-    const response=await fetch(AI_API,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({message:question,history:aiHistory})
-    });
-
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Erro no serviço de IA.");
-
-    const reply=data.reply||"Não consegui preparar uma resposta.";
-    showAIReply(botMessage,reply);
-
-    aiHistory.push(
-      {role:"user",content:question},
-      {role:"assistant",content:reply}
-    );
-
-    if(aiHistory.length>20)aiHistory=aiHistory.slice(-20);
-
-  }catch(error){
-    console.error("Erro ZOCH AI:",error);
-    botMessage.textContent="Não foi possível contactar o ZOCH AI. Verifica a ligação e tenta novamente.";
-  }finally{
-    aiSend.disabled=false;
-    aiQuestion.disabled=false;
-    aiQuestion.focus();
-    aiMessages.scrollTop=aiMessages.scrollHeight;
-  }
-});
+try{const {data,error}=await db.from("site_content").select("*").eq("id",1).maybeSingle();if(error)throw error;if(!data)return;
+if(data.site_title){$("heroTitle").textContent=data.site_title;document.title=data.site_title+" | Jogos & Música";}
+if(data.site_description){$("heroDescription").textContent=data.site_description;document.querySelector('meta[name="description"]').content=data.site_description;}
+if(data.welcome_text)document.querySelector(".hero .tag").textContent=data.welcome_text;
+if(data.about_text)$("aboutText").textContent=data.about_text;
+const banner=safeLink(data.banner_image);if(banner){$("siteBanner").onerror=()=>$("bannerArea").style.display="none";$("siteBanner").src=banner;$("bannerArea").style.display="block";}
+const box=$("socialLinks");box.replaceChildren();
+if(data.contact_email){const a=el("a","Email: "+data.contact_email);a.href="mailto:"+data.contact_email;box.append(a);}
+if(data.whatsapp){const n=data.whatsapp.replace(/\D/g,"");if(n)box.append(link("WhatsApp","https://wa.me/"+n,"btn alt"));}
+[["Facebook",data.facebook],["TikTok",data.tiktok]].forEach(([name,url])=>{const u=safeLink(url);if(u)box.append(link(name,u,"btn alt"));});
+if(data.footer_text)$("footerText").textContent=data.footer_text;
+}catch(e){console.error(e);}}
+$("search").addEventListener("input",renderGames);$("category").addEventListener("change",renderGames);
+let refreshing=false;
+async function refresh(){if(refreshing)return;refreshing=true;try{await Promise.all([loadGames(),loadSiteItems(),loadNews(),loadSiteContent()]);}finally{refreshing=false;}}
+refresh();setInterval(()=>{if(!document.hidden)refresh();},60000);
+window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+const aiButton=$("zoch-ai-button"),chat=$("zoch-chat"),question=$("zoch-question"),messages=$("zoch-messages"),send=$("zoch-send");let historyAI=[];
+function addMessage(text,type){const n=el("div",null,"zoch-message "+type);n.textContent=text;messages.append(n);messages.scrollTop=messages.scrollHeight;return n;}
+function showReply(n,text){n.replaceChildren();String(text).split(/(https?:\/\/[^\s<]+)/g).forEach(part=>{const u=safeLink(part);if(/^https?:\/\//i.test(part)&&u)n.append(link(part,u,""));else n.append(document.createTextNode(part));});}
+aiButton.onclick=()=>{chat.style.display="block";aiButton.style.display="none";question.focus();};
+$("zoch-close").onclick=()=>{chat.style.display="none";aiButton.style.display="block";};
+$("zoch-form").addEventListener("submit",async e=>{e.preventDefault();const q=question.value.trim();if(!q)return;addMessage(q,"zoch-user");question.value="";send.disabled=true;question.disabled=true;const n=addMessage("ZOCH AI está a pensar...","zoch-bot");
+try{const r=await fetch(AI_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,history:historyAI})});const d=await r.json();if(!r.ok)throw Error("Erro de IA");const reply=d.reply||"Não consegui responder.";showReply(n,reply);historyAI.push({role:"user",content:q},{role:"assistant",content:reply});historyAI=historyAI.slice(-20);}
+catch(e){n.textContent="Não foi possível contactar o ZOCH AI. Tenta novamente.";}finally{send.disabled=false;question.disabled=false;question.focus();messages.scrollTop=messages.scrollHeight;}});
 </script>
-</body>
-</html>
+</body></html>
