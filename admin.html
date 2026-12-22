@@ -41,6 +41,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}nav button{flex:1;min
 <button onclick="showSection('itemsSection')">Outros conteúdos</button>
 <button onclick="showSection('musicSection')">ZOCH MUSIC</button>
 <button onclick="showSection('newsSection')">ZOCH DEEP NEWS</button>
+<button onclick="showSection('adsSection')">Publicidade</button>
 <button class="secondary" onclick="logout()">Sair</button>
 </nav>
 <div id="message"></div>
@@ -118,6 +119,20 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}nav button{flex:1;min
 <div class="card"><h3>Notícias cadastradas</h3><button onclick="loadNews()">Atualizar lista</button><div id="newsList">A carregar...</div></div>
 <div class="card"><h3>Como funciona o NEWS?</h3><p class="small">Podes registar notícias manualmente, adicionar fotografias e guardar rascunhos. Só as notícias publicadas ficam disponíveis na página pública.</p><p class="small">A pesquisa automática diária ainda será implementada numa próxima etapa.</p></div>
 </section>
+<section id="adsSection" class="section">
+<div class="card">
+<h2>📢 Configuração de publicidade</h2>
+<p class="small">Define o número de M-Pesa, as instruções e os preços dos planos. Os pagamentos são verificados manualmente antes da aprovação.</p>
+<label>Número M-Pesa para receber</label><input id="ad_mpesa_number" placeholder="Número de pagamento">
+<label>Instruções de pagamento</label><textarea id="ad_payment_instructions" placeholder="Ex.: Envia o valor indicado e coloca a referência da transação."></textarea>
+<label>Preço por 7 dias (MT)</label><input id="ad_price_7" type="number" min="0" step="0.01">
+<label>Preço por 15 dias (MT)</label><input id="ad_price_15" type="number" min="0" step="0.01">
+<label>Preço por 30 dias (MT)</label><input id="ad_price_30" type="number" min="0" step="0.01">
+<button onclick="saveAdSettings()">Guardar configurações</button>
+</div>
+<div class="card"><h2>📥 Pedidos de publicidade</h2><button onclick="loadAdRequests()">Atualizar pedidos</button><div id="adRequestsList">A carregar...</div></div>
+<div class="card"><h2>📣 Anúncios publicados</h2><button onclick="loadAdCampaigns()">Atualizar anúncios</button><div id="adCampaignsList">A carregar...</div></div>
+</section>
 </div></main>
 <script>
 const SUPABASE_URL="https://hdsyvikdprmdejxfdgev.supabase.co";
@@ -130,11 +145,11 @@ const $=id=>document.getElementById(id);
 function message(text){$("message").textContent=text;}
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showSection(id){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");
-if(id==="homeSection")loadSite();if(id==="gamesSection")loadGames();if(id==="itemsSection")loadItems();if(id==="musicSection")loadMusic();if(id==="newsSection")loadNews();}
+if(id==="homeSection")loadSite();if(id==="gamesSection")loadGames();if(id==="itemsSection")loadItems();if(id==="musicSection")loadMusic();if(id==="newsSection")loadNews();if(id==="adsSection"){loadAdSettings();loadAdRequests();loadAdCampaigns();}}
 async function login(){$("loginMessage").textContent="A entrar...";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMessage").textContent="Erro: "+error.message;return;}await checkSession();}
 async function logout(){await db.auth.signOut();$("panel").style.display="none";$("login").style.display="block";}
 async function checkSession(){const {data,error}=await db.auth.getSession();if(error){$("loginMessage").textContent=error.message;return;}
-if(data.session){$("login").style.display="none";$("panel").style.display="block";const {data:userData,error:userError}=await db.auth.getUser();if(userError)message("Erro ao verificar administrador: "+userError.message);else if(userData.user)message("Sessão ativa.");await loadSite();await loadGames();await loadItems();await loadMusic();await loadNews();}
+if(data.session){$("login").style.display="none";$("panel").style.display="block";const {data:userData,error:userError}=await db.auth.getUser();if(userError)message("Erro ao verificar administrador: "+userError.message);else if(userData.user)message("Sessão ativa.");await loadSite();await loadGames();await loadItems();await loadMusic();await loadNews();await loadAdSettings();await loadAdRequests();await loadAdCampaigns();}
 else{$("login").style.display="block";$("panel").style.display="none";}}
 async function uploadImage(file){if(!file)return null;if(!file.type.startsWith("image/"))throw new Error("Escolhe uma imagem válida.");if(file.size>5*1024*1024)throw new Error("A imagem deve ter menos de 5 MB.");
 const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+safeName;
@@ -210,6 +225,74 @@ async function editNews(id){const {data,error}=await db.from("news_items").selec
 if(data.published_at){const d=new Date(data.published_at);$("news_date").value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}else $("news_date").value="";showSection("newsSection");window.scrollTo(0,0);}
 async function changeNewsStatus(id,status){const {error}=await db.from("news_items").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error){message("Erro ao atualizar estado: "+error.message);return;}message(status==="published"?"Notícia aprovada e publicada!":"Notícia voltou a rascunho.");await loadNews();}
 async function deleteNews(id){if(!confirm("Queres apagar esta notícia definitivamente?"))return;const {error}=await db.from("news_items").delete().eq("id",id);if(error){message("Erro ao apagar notícia: "+error.message);return;}message("Notícia apagada.");await loadNews();}
+
+async function loadAdSettings(){
+ const {data,error}=await db.from("ad_settings").select("*").eq("id",1).maybeSingle();
+ if(error){message("Erro ao carregar configurações de publicidade: "+error.message);return;}
+ if(!data)return;
+ $("ad_mpesa_number").value=data.mpesa_number||"";
+ $("ad_payment_instructions").value=data.payment_instructions||"";
+ $("ad_price_7").value=data.price_7??0;$("ad_price_15").value=data.price_15??0;$("ad_price_30").value=data.price_30??0;
+}
+async function saveAdSettings(){
+ try{
+  const payload={id:1,mpesa_number:$("ad_mpesa_number").value.trim(),payment_instructions:$("ad_payment_instructions").value.trim(),price_7:Number($("ad_price_7").value||0),price_15:Number($("ad_price_15").value||0),price_30:Number($("ad_price_30").value||0),updated_at:new Date().toISOString()};
+  if([payload.price_7,payload.price_15,payload.price_30].some(v=>!Number.isFinite(v)||v<0))throw new Error("Os preços devem ser números iguais ou superiores a zero.");
+  const {error}=await db.from("ad_settings").upsert(payload,{onConflict:"id"});if(error)throw error;message("Configurações de publicidade guardadas!");
+ }catch(e){message("Erro ao guardar configurações: "+e.message);}
+}
+async function loadAdRequests(){
+ const box=$("adRequestsList");box.textContent="A carregar pedidos...";
+ const {data,error}=await db.from("ad_requests").select("*").order("created_at",{ascending:false});
+ if(error){box.textContent="Erro ao carregar pedidos: "+error.message;return;}
+ box.innerHTML="";if(!data?.length){box.textContent="Ainda não existem pedidos de publicidade.";return;}
+ data.forEach(r=>{
+  const div=document.createElement("div");div.className="item";
+  const payment=r.payment_status||"pending",status=r.ad_status||"pending";
+  div.innerHTML=`<strong>${escapeHTML(r.ad_title||"Anúncio sem título")}</strong><p>${escapeHTML(r.description||"")}</p><p class="small">Empresa: ${escapeHTML(r.business_name||"—")}<br>Contacto: ${escapeHTML(r.contact||"—")}<br>Plano: ${escapeHTML(r.plan_days)} dias | Valor: ${escapeHTML(r.price_mzn)} MT<br>Referência M-Pesa: ${escapeHTML(r.payment_reference||"Não indicada")}<br>Pagamento: ${escapeHTML(payment)} | Anúncio: ${escapeHTML(status)}</p>${r.banner_url?`<img src="${escapeHTML(r.banner_url)}" alt="Banner do anúncio">`:""}${r.target_url?`<p><a href="${escapeHTML(r.target_url)}" target="_blank" rel="noopener noreferrer" style="color:#49d9ff">Abrir destino</a></p>`:""}`;
+  const pay=document.createElement("button");pay.className="success";pay.textContent="Confirmar pagamento";pay.onclick=()=>setAdPayment(r.id,"confirmed");
+  const rejectPay=document.createElement("button");rejectPay.className="secondary";rejectPay.textContent="Pagamento não confirmado";rejectPay.onclick=()=>setAdPayment(r.id,"rejected");
+  const approve=document.createElement("button");approve.textContent="Aprovar e publicar";approve.onclick=()=>approveAdRequest(r.id);
+  const reject=document.createElement("button");reject.className="danger";reject.textContent="Rejeitar pedido";reject.onclick=()=>rejectAdRequest(r.id);
+  div.append(pay,rejectPay,approve,reject);box.appendChild(div);
+ });
+}
+async function setAdPayment(id,status){
+ const {error}=await db.from("ad_requests").update({payment_status:status}).eq("id",id);
+ if(error){message("Erro ao atualizar pagamento: "+error.message);return;}
+ message(status==="confirmed"?"Pagamento marcado como confirmado. Verifica o M-Pesa antes de aprovar.":"Pagamento marcado como não confirmado.");await loadAdRequests();
+}
+async function approveAdRequest(id){
+ if(!confirm("Confirmaste o recebimento no M-Pesa e queres publicar este anúncio?"))return;
+ try{
+  const {data:r,error}=await db.from("ad_requests").select("*").eq("id",id).single();if(error)throw error;
+  if(r.payment_status!=="confirmed")throw new Error("Confirma primeiro o pagamento no M-Pesa.");
+  const days=Number(r.plan_days);if(![7,15,30].includes(days))throw new Error("O plano deve ser de 7, 15 ou 30 dias.");
+  const start=r.starts_at?new Date(r.starts_at):new Date();const end=r.ends_at?new Date(r.ends_at):new Date(start.getTime()+days*24*60*60*1000);
+  const campaign={ad_title:r.ad_title,description:r.description,banner_url:r.banner_url,target_url:r.target_url,starts_at:start.toISOString(),ends_at:end.toISOString(),active:true};
+  const {error:insertError}=await db.from("ad_campaigns").insert(campaign);if(insertError)throw insertError;
+  const {error:updateError}=await db.from("ad_requests").update({ad_status:"approved",starts_at:start.toISOString(),ends_at:end.toISOString()}).eq("id",id);
+  if(updateError)throw updateError;
+  message("Anúncio aprovado e publicado!");await loadAdRequests();await loadAdCampaigns();
+ }catch(e){message("Não foi possível aprovar: "+e.message);}
+}
+async function rejectAdRequest(id){
+ if(!confirm("Queres rejeitar este pedido de publicidade?"))return;
+ const {error}=await db.from("ad_requests").update({ad_status:"rejected"}).eq("id",id);
+ if(error){message("Erro ao rejeitar pedido: "+error.message);return;}message("Pedido rejeitado.");await loadAdRequests();
+}
+async function loadAdCampaigns(){
+ const box=$("adCampaignsList");box.textContent="A carregar anúncios...";
+ const {data,error}=await db.from("ad_campaigns").select("*").order("created_at",{ascending:false});
+ if(error){box.textContent="Erro ao carregar anúncios: "+error.message;return;}
+ box.innerHTML="";if(!data?.length){box.textContent="Ainda não existem anúncios publicados.";return;}
+ data.forEach(c=>{const div=document.createElement("div");div.className="item";div.innerHTML=`<strong>${escapeHTML(c.ad_title||"Anúncio")}</strong><p>${escapeHTML(c.description||"")}</p>${c.banner_url?`<img src="${escapeHTML(c.banner_url)}" alt="Banner">`:""}<p class="small">Início: ${c.starts_at?escapeHTML(new Date(c.starts_at).toLocaleString("pt-PT")):"—"}<br>Fim: ${c.ends_at?escapeHTML(new Date(c.ends_at).toLocaleString("pt-PT")):"—"}<br>Estado: ${c.active?"Ativo":"Inativo"}</p>`;
+  const toggle=document.createElement("button");toggle.className=c.active?"secondary":"success";toggle.textContent=c.active?"Desativar":"Ativar";toggle.onclick=async()=>{const {error}=await db.from("ad_campaigns").update({active:!c.active}).eq("id",c.id);if(error){message("Erro: "+error.message);return;}message("Estado do anúncio atualizado.");await loadAdCampaigns();};
+  const del=document.createElement("button");del.className="danger";del.textContent="Apagar";del.onclick=async()=>{if(!confirm("Apagar este anúncio?"))return;const {error}=await db.from("ad_campaigns").delete().eq("id",c.id);if(error){message("Erro ao apagar: "+error.message);return;}message("Anúncio apagado.");await loadAdCampaigns();};
+  div.append(toggle,del);box.appendChild(div);
+ });
+}
+
 db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){$("panel").style.display="none";$("login").style.display="block";}});
 checkSession();
 </script>
